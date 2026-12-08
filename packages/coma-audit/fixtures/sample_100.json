@@ -1,0 +1,802 @@
+[
+  {
+    "ts": "2026-12-01T08:01:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-001",
+    "value": "在沙箱内完成第 1 轮环境自检，产出截图与日志各一份",
+    "status": "VERIFIED",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:02:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-002",
+    "value": "读取 README 安装章节，记录依赖清单第 2 项的版本号",
+    "status": "TODO_VERIFY",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:03:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-003",
+    "value": "对命令行工具做冒烟运行，记录第 3 次运行的退出码",
+    "status": "STALE",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:04:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-004",
+    "value": "核对离线包清单第 4 项，确认与派工单一致",
+    "status": "VERIFIED",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:05:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-005",
+    "value": "复现文档描述的默认配置，标注第 5 处与实测不符",
+    "status": "TODO_VERIFY",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:06:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-006",
+    "value": "记录第 6 号样例事实的来源与首次采集时间",
+    "status": "STALE",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:07:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-007",
+    "value": "抽查归档目录文件数，第 7 次盘点结果无缺件",
+    "status": "VERIFIED",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:08:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-008",
+    "value": "验证时间戳单调性，抽查覆盖第 8 批记录",
+    "status": "TODO_VERIFY",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:09:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-009",
+    "value": "整理待复核项清单，第 9 条转人工确认",
+    "status": "STALE",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:10:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-010",
+    "value": "复核上一轮遗留项，第 10 项已关闭并归档",
+    "status": "VERIFIED",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:11:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-011",
+    "value": "在沙箱内完成第 11 轮环境自检，产出截图与日志各一份",
+    "status": "TODO_VERIFY",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:12:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-012",
+    "value": "读取 README 安装章节，记录依赖清单第 12 项的版本号",
+    "status": "STALE",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:13:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-013",
+    "value": "对命令行工具做冒烟运行，记录第 13 次运行的退出码",
+    "status": "VERIFIED",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:14:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-014",
+    "value": "核对离线包清单第 14 项，确认与派工单一致",
+    "status": "TODO_VERIFY",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:15:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-015",
+    "value": "复现文档描述的默认配置，标注第 15 处与实测不符",
+    "status": "STALE",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:16:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-016",
+    "value": "记录第 16 号样例事实的来源与首次采集时间",
+    "status": "VERIFIED",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:17:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-017",
+    "value": "抽查归档目录文件数，第 17 次盘点结果无缺件",
+    "status": "TODO_VERIFY",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:18:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-018",
+    "value": "验证时间戳单调性，抽查覆盖第 18 批记录",
+    "status": "STALE",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:19:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-019",
+    "value": "整理待复核项清单，第 19 条转人工确认",
+    "status": "VERIFIED",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:20:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-020",
+    "value": "复核上一轮遗留项，第 20 项已关闭并归档",
+    "status": "TODO_VERIFY",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:21:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-021",
+    "value": "在沙箱内完成第 21 轮环境自检，产出截图与日志各一份",
+    "status": "STALE",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:22:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-022",
+    "value": "读取 README 安装章节，记录依赖清单第 22 项的版本号",
+    "status": "VERIFIED",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:23:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-023",
+    "value": "对命令行工具做冒烟运行，记录第 23 次运行的退出码",
+    "status": "TODO_VERIFY",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:24:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-024",
+    "value": "核对离线包清单第 24 项，确认与派工单一致",
+    "status": "STALE",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:25:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-025",
+    "value": "复现文档描述的默认配置，标注第 25 处与实测不符",
+    "status": "VERIFIED",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:26:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-026",
+    "value": "记录第 26 号样例事实的来源与首次采集时间",
+    "status": "TODO_VERIFY",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:27:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-027",
+    "value": "抽查归档目录文件数，第 27 次盘点结果无缺件",
+    "status": "STALE",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:28:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-028",
+    "value": "验证时间戳单调性，抽查覆盖第 28 批记录",
+    "status": "VERIFIED",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:29:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-029",
+    "value": "整理待复核项清单，第 29 条转人工确认",
+    "status": "TODO_VERIFY",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:30:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-030",
+    "value": "复核上一轮遗留项，第 30 项已关闭并归档",
+    "status": "STALE",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:31:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-031",
+    "value": "在沙箱内完成第 31 轮环境自检，产出截图与日志各一份",
+    "status": "VERIFIED",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:32:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-032",
+    "value": "读取 README 安装章节，记录依赖清单第 32 项的版本号",
+    "status": "TODO_VERIFY",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:33:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-033",
+    "value": "对命令行工具做冒烟运行，记录第 33 次运行的退出码",
+    "status": "STALE",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:34:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-034",
+    "value": "核对离线包清单第 34 项，确认与派工单一致",
+    "status": "VERIFIED",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:35:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-035",
+    "value": "复现文档描述的默认配置，标注第 35 处与实测不符",
+    "status": "TODO_VERIFY",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:36:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-036",
+    "value": "记录第 36 号样例事实的来源与首次采集时间",
+    "status": "STALE",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:37:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-037",
+    "value": "抽查归档目录文件数，第 37 次盘点结果无缺件",
+    "status": "VERIFIED",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:38:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-038",
+    "value": "验证时间戳单调性，抽查覆盖第 38 批记录",
+    "status": "TODO_VERIFY",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:39:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-039",
+    "value": "整理待复核项清单，第 39 条转人工确认",
+    "status": "STALE",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:40:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-040",
+    "value": "复核上一轮遗留项，第 40 项已关闭并归档",
+    "status": "VERIFIED",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:41:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-041",
+    "value": "在沙箱内完成第 41 轮环境自检，产出截图与日志各一份",
+    "status": "TODO_VERIFY",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:42:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-042",
+    "value": "读取 README 安装章节，记录依赖清单第 42 项的版本号",
+    "status": "STALE",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:43:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-043",
+    "value": "对命令行工具做冒烟运行，记录第 43 次运行的退出码",
+    "status": "VERIFIED",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:44:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-044",
+    "value": "核对离线包清单第 44 项，确认与派工单一致",
+    "status": "TODO_VERIFY",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:45:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-045",
+    "value": "复现文档描述的默认配置，标注第 45 处与实测不符",
+    "status": "STALE",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:46:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-046",
+    "value": "记录第 46 号样例事实的来源与首次采集时间",
+    "status": "VERIFIED",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:47:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-047",
+    "value": "抽查归档目录文件数，第 47 次盘点结果无缺件",
+    "status": "TODO_VERIFY",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:48:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-048",
+    "value": "验证时间戳单调性，抽查覆盖第 48 批记录",
+    "status": "STALE",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:49:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-049",
+    "value": "整理待复核项清单，第 49 条转人工确认",
+    "status": "VERIFIED",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:50:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-050",
+    "value": "复核上一轮遗留项，第 50 项已关闭并归档",
+    "status": "TODO_VERIFY",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:51:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-051",
+    "value": "在沙箱内完成第 51 轮环境自检，产出截图与日志各一份",
+    "status": "STALE",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:52:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-052",
+    "value": "读取 README 安装章节，记录依赖清单第 52 项的版本号",
+    "status": "VERIFIED",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:53:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-053",
+    "value": "对命令行工具做冒烟运行，记录第 53 次运行的退出码",
+    "status": "TODO_VERIFY",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:54:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-054",
+    "value": "核对离线包清单第 54 项，确认与派工单一致",
+    "status": "STALE",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:55:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-055",
+    "value": "复现文档描述的默认配置，标注第 55 处与实测不符",
+    "status": "VERIFIED",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T08:56:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-056",
+    "value": "记录第 56 号样例事实的来源与首次采集时间",
+    "status": "TODO_VERIFY",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T08:57:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-057",
+    "value": "抽查归档目录文件数，第 57 次盘点结果无缺件",
+    "status": "STALE",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T08:58:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-058",
+    "value": "验证时间戳单调性，抽查覆盖第 58 批记录",
+    "status": "VERIFIED",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T08:59:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-059",
+    "value": "整理待复核项清单，第 59 条转人工确认",
+    "status": "TODO_VERIFY",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T09:00:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-060",
+    "value": "复核上一轮遗留项，第 60 项已关闭并归档",
+    "status": "STALE",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T09:01:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-061",
+    "value": "在沙箱内完成第 61 轮环境自检，产出截图与日志各一份",
+    "status": "VERIFIED",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T09:02:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-062",
+    "value": "读取 README 安装章节，记录依赖清单第 62 项的版本号",
+    "status": "TODO_VERIFY",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T09:03:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-063",
+    "value": "对命令行工具做冒烟运行，记录第 63 次运行的退出码",
+    "status": "STALE",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T09:04:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-064",
+    "value": "核对离线包清单第 64 项，确认与派工单一致",
+    "status": "VERIFIED",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T09:05:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-065",
+    "value": "复现文档描述的默认配置，标注第 65 处与实测不符",
+    "status": "TODO_VERIFY",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T09:06:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-066",
+    "value": "记录第 66 号样例事实的来源与首次采集时间",
+    "status": "STALE",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T09:07:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-067",
+    "value": "抽查归档目录文件数，第 67 次盘点结果无缺件",
+    "status": "VERIFIED",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T09:08:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-068",
+    "value": "验证时间戳单调性，抽查覆盖第 68 批记录",
+    "status": "TODO_VERIFY",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T09:09:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-069",
+    "value": "整理待复核项清单，第 69 条转人工确认",
+    "status": "STALE",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T09:10:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-070",
+    "value": "复核上一轮遗留项，第 70 项已关闭并归档",
+    "status": "VERIFIED",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T09:11:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-071",
+    "value": "在沙箱内完成第 71 轮环境自检，产出截图与日志各一份",
+    "status": "TODO_VERIFY",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T09:12:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-072",
+    "value": "读取 README 安装章节，记录依赖清单第 72 项的版本号",
+    "status": "STALE",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T09:13:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-073",
+    "value": "对命令行工具做冒烟运行，记录第 73 次运行的退出码",
+    "status": "VERIFIED",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T09:14:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-074",
+    "value": "核对离线包清单第 74 项，确认与派工单一致",
+    "status": "TODO_VERIFY",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T09:15:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-075",
+    "value": "复现文档描述的默认配置，标注第 75 处与实测不符",
+    "status": "STALE",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T09:16:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-076",
+    "value": "记录第 76 号样例事实的来源与首次采集时间",
+    "status": "VERIFIED",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T09:17:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-077",
+    "value": "抽查归档目录文件数，第 77 次盘点结果无缺件",
+    "status": "TODO_VERIFY",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T09:18:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-078",
+    "value": "验证时间戳单调性，抽查覆盖第 78 批记录",
+    "status": "STALE",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T09:19:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-079",
+    "value": "整理待复核项清单，第 79 条转人工确认",
+    "status": "VERIFIED",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T09:20:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-080",
+    "value": "复核上一轮遗留项，第 80 项已关闭并归档",
+    "status": "TODO_VERIFY",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T09:21:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-081",
+    "value": "在沙箱内完成第 81 轮环境自检，产出截图与日志各一份",
+    "status": "STALE",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T09:22:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-082",
+    "value": "读取 README 安装章节，记录依赖清单第 82 项的版本号",
+    "status": "VERIFIED",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T09:23:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-083",
+    "value": "对命令行工具做冒烟运行，记录第 83 次运行的退出码",
+    "status": "TODO_VERIFY",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T09:24:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-084",
+    "value": "核对离线包清单第 84 项，确认与派工单一致",
+    "status": "STALE",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T09:25:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-085",
+    "value": "复现文档描述的默认配置，标注第 85 处与实测不符",
+    "status": "VERIFIED",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T09:26:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-086",
+    "value": "记录第 86 号样例事实的来源与首次采集时间",
+    "status": "TODO_VERIFY",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T09:27:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-087",
+    "value": "抽查归档目录文件数，第 87 次盘点结果无缺件",
+    "status": "STALE",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T09:28:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-088",
+    "value": "验证时间戳单调性，抽查覆盖第 88 批记录",
+    "status": "VERIFIED",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T09:29:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-089",
+    "value": "整理待复核项清单，第 89 条转人工确认",
+    "status": "TODO_VERIFY",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T09:30:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-090",
+    "value": "复核上一轮遗留项，第 90 项已关闭并归档",
+    "status": "STALE",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T09:31:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-091",
+    "value": "在沙箱内完成第 91 轮环境自检，产出截图与日志各一份",
+    "status": "VERIFIED",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T09:32:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-092",
+    "value": "读取 README 安装章节，记录依赖清单第 92 项的版本号",
+    "status": "TODO_VERIFY",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T09:33:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-093",
+    "value": "对命令行工具做冒烟运行，记录第 93 次运行的退出码",
+    "status": "STALE",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T09:34:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-094",
+    "value": "核对离线包清单第 94 项，确认与派工单一致",
+    "status": "VERIFIED",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T09:35:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-095",
+    "value": "复现文档描述的默认配置，标注第 95 处与实测不符",
+    "status": "TODO_VERIFY",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T09:36:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-096",
+    "value": "记录第 96 号样例事实的来源与首次采集时间",
+    "status": "STALE",
+    "source": "项目定义"
+  },
+  {
+    "ts": "2026-12-01T09:37:00+08:00",
+    "agent": "LT-QW-01",
+    "key": "fact-097",
+    "value": "抽查归档目录文件数，第 97 次盘点结果无缺件",
+    "status": "VERIFIED",
+    "source": "实测"
+  },
+  {
+    "ts": "2026-12-01T09:38:00+08:00",
+    "agent": "LT-QW-02",
+    "key": "fact-098",
+    "value": "验证时间戳单调性，抽查覆盖第 98 批记录",
+    "status": "TODO_VERIFY",
+    "source": "文档"
+  },
+  {
+    "ts": "2026-12-01T09:39:00+08:00",
+    "agent": "LT-QW-03",
+    "key": "fact-099",
+    "value": "整理待复核项清单，第 99 条转人工确认",
+    "status": "STALE",
+    "source": "推测"
+  },
+  {
+    "ts": "2026-12-01T09:40:00+08:00",
+    "agent": "LT-QW-04",
+    "key": "fact-100",
+    "value": "复核上一轮遗留项，第 100 项已关闭并归档",
+    "status": "VERIFIED",
+    "source": "项目定义"
+  }
+]

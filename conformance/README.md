@@ -1,7 +1,7 @@
 # conformance — coma-facts v0.1 一致性测试套件（P8）
 
 黑盒测试集：任何人实现一个「coma-facts 兼容记忆服务器」，跑通全部 MUST 用例即可声明
-`coma-facts v0.1 conformant`。用例与 `specs/conformance.md` 条款一一对应（R2 后 47 条，
+`coma-facts v0.1 conformant`。用例与 `specs/conformance.md` 条款一一对应（W4 后 52 条，
 见 tests/INDEX.md）。**测试可命令化判卷，自述通过不算**——一切以命令原始输出与退出码为准。
 
 ## 快速开始（默认内存参考实现）
@@ -49,13 +49,16 @@ reference_adapter 是被测目标之一（可以引用 coma-facts-core），你�
 
 ## 数量口径声明
 
-以 `specs/conformance.md` §1.1 的权威计数表为准：R2 后七域 **47 个编号 /
-MUST 42 / SHOULD 5 / 最小实例 55**。历史演化：36（六域）→ 40（R1 +4）→ 47（R2 +7）。
-本骨架逐编号实建，不删不并；旧版本文档中的「35/36/40」只作历史痕迹，不是当前判据。
+以 `specs/conformance.md` §1.1 的权威计数表为准：W4 后八域 **52 个编号 /
+MUST 47 / SHOULD 5 / 最小实例 60**。历史演化：36（六域）→ 40（R1 +4）→ 47（R2 +7）→ 52（W4 +5）。
+本骨架逐编号实建，不删不并；旧版本文档中的「35/36/40/47」只作历史痕迹，不是当前判据。
+
+> **CON-AUD 域的特殊性**：AUD 5 例判卷的是离线可审计链（coma-audit 包），不经 TargetAdapter——
+> 验签方本就与服务无信任关系、不访问生产库。其余七域仍走 adapter 黑盒契约。
 
 ## 内存参考实现的承载声明（等价语义）
 
-reference_adapter 不是产品代码，只为让 47 条用例可判卷。与真实服务（MCP/HTTP）的等价映射：
+reference_adapter 不是产品代码，只为让其余 47 条用例可判卷。与真实服务（MCP/HTTP）的等价映射：
 
 | 规范判据 | 内存承载 |
 |---|---|

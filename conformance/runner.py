@@ -1,4 +1,4 @@
-"""P8 conformance runner：跑全部七域 47 条用例，输出结构化 JSON 报告。
+"""P8 conformance runner：跑全部八域 52 条用例，输出结构化 JSON 报告。
 
 用法（工作目录 = work/tongwen-core）：
     python conformance/runner.py                 # 报告打到 stdout，退出码即判卷结果
@@ -25,7 +25,7 @@ for p in (str(_HERE), str(_HERE / "tests")):
 
 from adapter import EVIDENCE, get_adapter  # noqa: E402
 
-#: 七域测试模块（与 specs/conformance.md 表格一一对应）
+#: 八域测试模块（与 specs/conformance.md 表格一一对应）
 TEST_MODULES = [
     ("FMT", "test_con_fmt"),
     ("STM", "test_con_stm"),
@@ -34,20 +34,22 @@ TEST_MODULES = [
     ("CLS", "test_con_cls"),
     ("SEC", "test_con_sec"),
     ("LAY", "test_con_lay"),
+    ("AUD", "test_con_aud"),
 ]
 
-#: 47 条用例 = FMT 10 + STM 7 + GOV 5 + EXP 8 + CLS 6 + SEC 4 + LAY 7
-#: R1 §3.2 新增 FMT-08/09/10、EXP-08（+4）；R2 §3 新增 LAY-01~07（+7）。
-#: 全部按表格实数建用例，不删不并。历史：36 → 40 → 47。
+#: 52 条用例 = FMT 10 + STM 7 + GOV 5 + EXP 8 + CLS 6 + SEC 4 + LAY 7 + AUD 5
+#: R1 §3.2 新增 FMT-08/09/10、EXP-08（+4）；R2 §3 新增 LAY-01~07（+7）；
+#: W4 新增 AUD-01~05（+5，离线可审计链）。
+#: 全部按表格实数建用例，不删不并。历史：36 → 40 → 47 → 52。
 ALL_CASE_IDS = [f"CON-{dom}-{i:02d}" for dom, n in
                 (("FMT", 10), ("STM", 7), ("GOV", 5), ("EXP", 8), ("CLS", 6),
-                 ("SEC", 4), ("LAY", 7))
+                 ("SEC", 4), ("LAY", 7), ("AUD", 5))
                 for i in range(1, n + 1)]
 
 #: SHOULD 用例：不影响合格判定，未满足须在报告与自述中声明
 SHOULD_CASES = {"CON-FMT-07", "CON-STM-07", "CON-GOV-05", "CON-CLS-06", "CON-LAY-07"}
 
-DOMAINS = ("FMT", "STM", "GOV", "EXP", "CLS", "SEC", "LAY")
+DOMAINS = ("FMT", "STM", "GOV", "EXP", "CLS", "SEC", "LAY", "AUD")
 
 
 def _method_name(case_id: str) -> str:
@@ -123,7 +125,7 @@ def run_all(adapter=None) -> dict:
         "format": "coma-facts-conformance-report.v1",
         "adapter": type(adapter).__module__ + "." + type(adapter).__name__,
         "generated_at": None,
-        "case_count_note": "R2 后共 47 条（FMT10+STM7+GOV5+EXP8+CLS6+SEC4+LAY7），编号 47 / MUST 42 / SHOULD 5；R1 新增 FMT-08/09/10、EXP-08，R2 新增 LAY-01~07",
+        "case_count_note": "W4 后共 52 条（FMT10+STM7+GOV5+EXP8+CLS6+SEC4+LAY7+AUD5），编号 52 / MUST 47 / SHOULD 5；R1 新增 FMT-08/09/10、EXP-08，R2 新增 LAY-01~07，W4 新增 AUD-01~05",
         "domains": domains,
         "totals": {
             "total": len(rows),

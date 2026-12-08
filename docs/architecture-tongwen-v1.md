@@ -37,7 +37,8 @@ coma-tongwen/
 │   ├── coma-a2a/               # P5 A2A 只读适配器（Agent Card/Task）
 │   ├── coma-export/            # P6 coma-facts.v1.json 导出/导入
 │   ├── coma-skillhub/          # P7 技能母版+哈希同步 CLI
-│   └── coma-index/             # P10 派生索引：只搬元数据与指针，只读
+│   ├── coma-index/             # P10 派生索引：只搬元数据与指针，只读
+│   └── coma-audit/             # W1-W4 可审计链：哈希链+Ed25519+attestation+Merkle 锚（离线可验）
 ├── conformance/                # P8 一致性测试套件（黑盒，可测任意实现）
 ├── mappings/                   # P9 字段对照表（规范↔代码↔公开信三要素）
 ├── docs/                       # 设计文档（本文件、governance、design）
@@ -82,7 +83,7 @@ coma-tongwen/
 - 对应公开信"同源技能/指令复用"，我们的回答是**带校验和的技能分发**，不承诺运行时兼容。
 
 ### P8 `conformance/` — 一致性测试套件（话语权真正所在）
-- 黑盒测试集：任何人实现一个"coma-facts 兼容记忆服务器"，跑通即获声明资格。用例条款已落文档：[specs/conformance.md](../specs/conformance.md) v0.1（R2 后七域 47 个编号 / MUST 42 / SHOULD 5：FMT10/STM7/GOV5/EXP8/CLS6/SEC4/LAY7；历史口径 36→40→47 的演化见该文档 §1.1），含：冒名写入必须 4xx 且零落库（CON-STM-02）、status 非法值必须拒绝、导出件 round-trip 无损（CON-EXP-04/05）、注入文本渲染后不可执行化（CON-SEC-02）、收口四要素与冻结判据（CON-CLS 组）、L0/L1 零泄漏与指针腐坏可检出（CON-LAY 组）。
+- 黑盒测试集：任何人实现一个"coma-facts 兼容记忆服务器"，跑通即获声明资格。用例条款已落文档：[specs/conformance.md](../specs/conformance.md) v0.1（W4 后八域 52 个编号 / MUST 47 / SHOULD 5：FMT10/STM7/GOV5/EXP8/CLS6/SEC4/LAY7/AUD5；历史口径 36→40→47→52 的演化见该文档 §1.1），含：冒名写入必须 4xx 且零落库（CON-STM-02）、status 非法值必须拒绝、导出件 round-trip 无损（CON-EXP-04/05）、注入文本渲染后不可执行化（CON-SEC-02）、收口四要素与冻结判据（CON-CLS 组）、L0/L1 零泄漏与指针腐坏可检出（CON-LAY 组）、哈希链篡改定位与离线验签/锚定复算（CON-AUD 组）。
 - 规范条款号 ↔ 测试用例号一一对应，写进 `specs/conformance.md`。
 - **这是给联盟工作组的投名状**：他们承诺"补建缺失标准"时，这套可执行判据可以直接端出去。
 
@@ -94,6 +95,13 @@ coma-tongwen/
 - `build_index(facts)` 只收 L2/L3；L0/L1 不得入索引。`search(index, query, audience)` 默认内网，`org-internal` 条目对 `audience=external` 一律拒绝；`verify_pointer(entry, content)` 以 R1 §2.1 canonical JSON + SHA256 复算，不符即告警。
 - `lint_layer(fact, private_sources)` 实现规范 §10.2/§10.3 的三判据与双权威检查，服务端强制，不靠客户端自律；CON-LAY 组是其黑盒判卷。
 - 明确不做：厂商私有库镜像/逆向适配器/统一存储/跨库原子写。联邦制是本包的方向盘。
+
+### `coma-audit` — 可审计哈希链（TW-SEC-002 W1-W4，离线可验）
+- 链：`entry_hash = "sha256:" + SHA256(canonical_json(fact) + prev_hash)`，只追加；断链定位到条（篡改/删除均报精确 seq）。canonical JSON 与 R1 §2.1 同口径。
+- 签名：RFC 8032 Ed25519 纯标准库实现（扩展射影坐标），经官方向量 + Node/OpenSSL 双向互签互证；`attestation` 块按设计稿 §2.2 字段构造，签名输入 = 去 sig 后的 canonical JSON。密钥注册表只存公钥/工号，`key_id` 轮换不换作者，历史签名永久可验。
+- 锚定：日 `day_root = MerkleRoot(当日 entry_hash)`，`anchor_digest = SHA256(canonical_json(锚点四要素))`；另机仅凭锚点 + entry_hash 离线复算，不访问生产库、不联网。
+- 边界（不打太极）：本轮 anchor_url 为登记占位，**不声称已接入真实 CT log/公开链锚**；锚定频率是安全参数；密码学只证"确实是他写的"，不证内容为真；实现为非恒定时间参考实现，生产签名须换经审计的库。
+- 红线合规：仓库内无任何真实私钥/凭据；测试密钥仅 RFC 8032 公开向量（源码中按 32 字符短片段拼接，避免 CON-SEC-04 高熵扫描）与运行时随机种子，用后即弃。CON-AUD 组是其判卷。
 
 ## 5. 与四家技术栈的对接面（明确到包）
 

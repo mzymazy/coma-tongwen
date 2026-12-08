@@ -6,20 +6,23 @@
 
 工作目录不限：脚本用自身位置定位包根，所有命令以包根为 cwd。
 
-七项判据（全部通过才 exit 0）：
+八项判据（全部通过才 exit 0）：
     1. Python 单测         python -m unittest discover -s packages/coma-facts-core/tests -v
     2. Node 单测           node --test packages/coma-facts-core/tests/model.test.mts
     3. 双语言 CLI 一致     python/python/cli.py 与 ts/cli.mts 输出逐字节 diff=0
-    4. conformance 判卷    python conformance/runner.py -> verdict=PASS、47/47、exit 0
-                           （R1：36→40；R2：40→47，新增 CON-LAY-01~07）
+    4. conformance 判卷    python conformance/runner.py -> verdict=PASS、52/52、exit 0
+                           （R1：36→40；R2：40→47；W4：47→52，新增 CON-AUD-01~05）
     5. P10 单测            python -m unittest discover -s packages/coma-index/tests -v
     6. 敏感扫描            CON-SEC-04 已内含；本脚本再独立扫一遍包内文本，0 命中
     7. J1 包内无规范副本    packages/ 与 conformance/ 内不得存在与仓库根规范正文
                            （README.md / docs/*.md / specs/*.md）内容相同的 .md 文件
+    8. coma-audit 单测     python -m unittest discover -s packages/coma-audit/tests -v
+                           （W4：W1 22 + W2 9 + W3 9 = 40 例）
 
-布局（R1 §5 裁决，已发布架构）：两包顶层并列，判卷器不 import 被测实现
+布局（R1 §5 裁决，已发布架构）：包顶层并列，判卷器不 import 被测实现
     packages/coma-facts-core/  P1 数据内核
     packages/coma-index/       P10 只读派生索引（R2）
+    packages/coma-audit/       可审计哈希链（W1-W4）
     conformance/               P8 顶层独立黑盒套件
     verify.py / Makefile / verify.ps1 / .github/workflows/verify.yml  顶层
 
@@ -151,12 +154,12 @@ def main() -> int:
         except (ValueError, OSError):
             pass
         ok = (rc == 0 and verdict == "PASS"
-              and totals.get("total") == 47
-              and totals.get("must_total") == 42
+              and totals.get("total") == 52
+              and totals.get("must_total") == 47
               and totals.get("should_total") == 5
               and totals.get("must_failed") == 0
               and not report_missing(report_if_any(tmp)))
-        results.append(("conformance 47/47 verdict=PASS", ok,
+        results.append(("conformance 52/52 verdict=PASS", ok,
                         f"rc={rc} verdict={verdict} totals={totals}"))
 
         # 5 P10 单测（R2）
@@ -175,6 +178,13 @@ def main() -> int:
         bad = _check_j1()
         results.append(("J1 包内无规范正文副本", not bad,
                         "0 copy" if not bad else f"copies: {bad}"))
+
+        # 8 coma-audit 单测（W4）
+        rc, tail = _run(
+            [sys.executable, "-m", "unittest", "discover", "-s", "packages/coma-audit/tests", "-v"],
+            ROOT, tmp / "audit_unittest.txt")
+        ok = rc == 0 and "Ran 40 tests" in tail and "OK" in tail
+        results.append(("coma-audit 单测 40/40", ok, f"rc={rc}"))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -185,7 +195,7 @@ def main() -> int:
         print(f"[{'PASS' if ok else 'FAIL'}] {label:<34} {note}")
     all_ok = all(ok for _, ok, _ in results)
     print("-" * 64)
-    print(("ALL PASS — 7/7 判据通过" if all_ok else "FAILED — 见上方 FAIL 项"))
+    print(("ALL PASS — 8/8 判据通过" if all_ok else "FAILED — 见上方 FAIL 项"))
     return 0 if all_ok else 1
 
 
