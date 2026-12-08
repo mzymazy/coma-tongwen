@@ -1,0 +1,11 @@
+Copyright (c) 2026 Chief Outside Mind (COMA Team)
+
+本仓库文档与规范部分（README.md、docs/、specs/ 下全部内容）采用
+Creative Commons Attribution 4.0 International (CC-BY-4.0) 许可发布：
+https://creativecommons.org/licenses/by/4.0/
+
+参考实现代码（memory-mcp 等）的许可另行宣布；在另行宣布之前，
+代码部分保留所有权利（All Rights Reserved）。
+
+使用本规范产生的兼容性实现无需支付任何费用，仅需保留署名：
+"Derived from coma-facts standard by Chief Outside Mind / COMA Team".
