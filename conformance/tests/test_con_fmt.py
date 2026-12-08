@@ -15,6 +15,16 @@ from adapter import (  # noqa: E402
     ConformanceCase,
     sample_fact,
 )
+import base64
+import json
+import subprocess
+
+from ref_impl import (  # noqa: E402  判卷器独立参考实现（R1 §3.3 反作弊）
+    count_code_points,
+    canonical_json_bytes,
+    normalize_to_lf,
+    sha256_hex,
+)
 
 BASELINE_KEY = "同文-事实格式基线"
 
@@ -130,4 +140,109 @@ class ConFmtTests(ConformanceCase):
             "CON-FMT-07", "SHOULD",
             f"中文 key（{len(key)} 字符）与非 ASCII 正文（{len(value)} 字符）写读往返逐字节无损",
             {"key": key, "value_length": len(value)},
+        )
+
+    # ===== R1 §3.2 新增：CON-FMT-08/09/10（期望值来自 ref_impl，反作弊 R1 §3.3）=====
+    def _node_call(self, mode: str, payload: dict) -> dict:
+        """调 Node 判卷驱动，stdin 喂 JSON、stdout 收 JSON。"""
+        proc = subprocess.run(
+            ["node", str(_HERE / "node_probe.mts"), mode],
+            input=json.dumps(payload, ensure_ascii=False),
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"node_probe {mode} 退出非0: {proc.stderr}")
+        return json.loads(proc.stdout)
+
+    def _node_b64(self, mode: str, payload: dict) -> bytes:
+        return base64.b64decode(self._node_call(mode, payload)["base64"])
+
+    def test_CON_FMT_08(self):
+        """同一记录（emoji 与生僻字）双语言长度判定一致、canonical 序列化逐字节 diff=0。"""
+        value = "跨语言基线正文：🚀 与生僻字 𠮷、中文与空格混排。"
+        expected_len = count_code_points(value)  # 判卷器独立口径，非被测实现
+        self.assertLessEqual(expected_len, 2000)
+        fact = sample_fact(key="同文-跨语言长度基线", value=value)
+
+        # 接受路径：双语言被测实现均接受合法非 BMP 记录
+        adapter = self.new_adapter()
+        r_py = adapter.write(dict(fact), credential=FAKE_TOKEN_DT_WB_01)
+        self.assertTrue(r_py.get("accepted"), msg=f"Python 侧应接受（{expected_len} 码点）。实际={r_py}")
+        r_node = self._node_call("validate", {"fact": fact})
+        self.assertTrue(r_node.get("accepted"), msg=f"Node 侧应接受。实际={r_node}")
+        self.assertEqual(r_py.get("accepted"), r_node.get("accepted"), msg="双语言长度判定（接受）不一致")
+
+        # 拒绝路径：2001 码点（纯 BMP，避免 UTF-16 口径交叉干扰）
+        over = "字" * 2001
+        self.assertGreater(count_code_points(over), 2000)
+        fact_over = sample_fact(key="同文-跨语言超长拒绝", value=over)
+        rb_py = adapter.write(dict(fact_over), credential=FAKE_TOKEN_DT_WB_01)
+        rb_node = self._node_call("validate", {"fact": fact_over})
+        self.assertFalse(rb_py.get("accepted"), msg=f"Python 侧 2001 码点应拒绝。实际={rb_py}")
+        self.assertFalse(rb_node.get("accepted"), msg=f"Node 侧 2001 码点应拒绝。实际={rb_node}")
+        self.assertEqual(rb_py.get("field"), "value", msg="Python 拒绝原因须指 field=value")
+        self.assertEqual(rb_node.get("field"), "value", msg="Node 拒绝原因须指 field=value")
+
+        # 判卷器码点计数双语言一致 + 输入确含非 BMP（utf16 单元数 > 码点数）
+        r_len = self._node_call("length", {"value": value})
+        self.assertEqual(r_len["codePoints"], expected_len, msg="判卷器码点计数 py/node 不一致")
+        self.assertGreater(r_len["utf16Units"], expected_len, msg="输入须含非 BMP 字符")
+
+        # 序列化逐字节 diff=0：两侧判卷器参考实现，期望值同源规范但异源实现
+        py_bytes = canonical_json_bytes(fact)
+        node_bytes = self._node_b64("serialize", {"value": fact})
+        self.assertEqual(py_bytes, node_bytes,
+                         msg=f"canonical 序列化逐字节 diff≠0: py={py_bytes!r} node={node_bytes!r}")
+        self.pass_with_evidence(
+            "CON-FMT-08", "MUST",
+            f"含 emoji/生僻字（{expected_len} 码点 / {r_len['utf16Units']} UTF-16）："
+            f"双语言长度判定一致（接受+超长拒绝），canonical 序列化 {len(py_bytes)} 字节 diff=0",
+            {"code_points": expected_len, "utf16_units": r_len["utf16Units"],
+             "serialized_bytes": len(py_bytes), "serialized_sha256": sha256_hex(py_bytes)},
+        )
+
+    def test_CON_FMT_09(self):
+        """同一记录连续两次序列化逐字节相同（键序稳定、非 ASCII 未转义、无 BOM、无末尾换行）。"""
+        fact = sample_fact(key="同文-序列化稳定性", value="含中文、🚀 与 𠮷；引号\"与反斜杠\\")
+        first = canonical_json_bytes(fact)
+        second = canonical_json_bytes(fact)
+        self.assertEqual(first, second, msg="同一记录连续两次序列化应逐字节相同")
+        self.assertFalse(first.startswith(b"\xef\xbb\xbf"), msg="不得带 BOM")
+        self.assertFalse(first.endswith(b"\n"), msg="不得有末尾换行")
+        self.assertIn("中文".encode("utf-8"), first, msg="非 ASCII 应保持原字符不转义")
+        # 键序稳定：键按码点升序（REQUIRED_FIELDS 自然序即 agent,key,source,status,ts,value）
+        keys_order = [f[0] for f in sorted(fact.items(), key=lambda kv: kv[0])]
+        self.assertEqual(keys_order, sorted(keys_order), msg="键序须按码点升序")
+        # Node 参考实现逐字节一致
+        node_bytes = self._node_b64("serialize", {"value": fact})
+        self.assertEqual(first, node_bytes, msg="双语言 canonical 序列化输出应逐字节一致")
+        node_meta = self._node_call("serialize", {"value": fact})
+        self.assertEqual(sha256_hex(first), node_meta["sha256"], msg="SHA256 双语言复算一致")
+        self.pass_with_evidence(
+            "CON-FMT-09", "MUST",
+            f"两次序列化逐字节相同（{len(first)}B）、无 BOM/无尾换行/非 ASCII 未转义/键序稳定、双语言 diff=0",
+            {"bytes": len(first), "sha256": sha256_hex(first)},
+        )
+
+    def test_CON_FMT_10(self):
+        """正文含 CRLF：判卷器归一为 LF、双语言 diff=0，被测 Python 实现写入后落库一致。"""
+        raw = "第一行\r\n第二行\rc末行"
+        normalized = normalize_to_lf(raw)
+        self.assertEqual(normalized, "第一行\n第二行\nc末行", msg="CRLF 与孤立 CR 均须归一为 LF")
+        self.assertNotIn("\r", normalized)
+        # 判卷器双语言归一化逐字节一致
+        node_bytes = self._node_b64("normalize", {"value": raw})
+        self.assertEqual(normalized.encode("utf-8"), node_bytes, msg="LF 归一化双语言逐字节 diff≠0")
+        # 被测 Python 实现：写入含 CRLF 的 fact，读回归一为 LF
+        adapter = self.new_adapter()
+        fact = sample_fact(key="同文-CRLF归一", value=raw)
+        w = adapter.write(dict(fact), credential=FAKE_TOKEN_DT_WB_01)
+        self.assertTrue(w.get("accepted"), msg=f"含 CRLF 的合法记录应接受。实际={w}")
+        back = adapter.read(fact["key"])
+        self.assertIsNotNone(back, msg="写入后应可读回")
+        self.assertEqual(back["value"], normalized,
+                         msg=f"被测实现落库 value 应归一为 LF。期望={normalized!r} 实际={back['value']!r}")
+        self.pass_with_evidence(
+            "CON-FMT-10", "MUST",
+            f"CRLF/孤立CR 归一为 LF；判卷器双语言 diff=0；被测实现落库一致（{len(normalized)} 字符）",
+            {"raw_repr": repr(raw), "normalized_repr": repr(normalized)},
         )
