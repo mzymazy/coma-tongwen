@@ -86,9 +86,12 @@ def validate_fact(fact: object) -> Fact:
             "ts 必须是 ISO 8601 且带时区偏移(如 +08:00 或 Z)", field="ts"
         )
 
-    if len(fact["value"]) > VALUE_MAX_LENGTH:
+    # R1 §2.1.1：换行归一为 LF（CRLF 与孤立 CR → LF）；§2.1.2：按 Unicode 码点计长
+    normalized_value = fact["value"].replace("\r\n", "\n").replace("\r", "\n")
+    value_len = sum(1 for _ in normalized_value)
+    if value_len > VALUE_MAX_LENGTH:
         raise ValidationError(
-            f"value 长度 {len(fact['value'])} 超过上限 {VALUE_MAX_LENGTH}", field="value"
+            f"value 长度 {value_len} 码点超过上限 {VALUE_MAX_LENGTH}", field="value"
         )
 
     if fact["status"] not in STATUS_ENUM:
@@ -105,7 +108,7 @@ def validate_fact(fact: object) -> Fact:
         ts=fact["ts"],
         agent=fact["agent"],
         key=fact["key"],
-        value=fact["value"],
+        value=normalized_value,
         status=fact["status"],
         source=fact["source"],
     )
