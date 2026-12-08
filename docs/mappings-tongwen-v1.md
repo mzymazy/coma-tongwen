@@ -107,6 +107,32 @@
 
 ---
 
+### 2.5 可执行样例（让 ⚠️ 至少"能跑"）
+
+映射写在表里只是说法。为了让工作组能直接看形态，附一个可执行样例：
+
+```bash
+python docs/examples/tongwen_a2a_demo.py
+# attestation 验签: PASS (OK)
+# Message→事实还原 + 哈希链复算: PASS
+# chain_tip 与 Artifact 声明一致: PASS
+# Task.status=completed → coma 状态 VERIFIED
+# DEMO PASS — chain + attestation verified
+```
+
+样例把一条真实形态的协作线程（`交接 → 答 → 结`）写成三条事实，组装为 `AgentCard` / `Message`×3 / `Task` / `Artifact`，
+并给 `Artifact.metadata.attestation` 挂上**真实签名**，随后当场验签、把 `Message` 还原回事实再做一次链复算。
+
+**它证明什么、不证明什么**（同样不许含糊）：
+
+| 证明 | 不证明 |
+|---|---|
+| 映射形态可组装、字段位不冲突 | A2A 适配器已实现（P5 仍未实现，无进程、无端口、无 Agent Card 发布） |
+| 三态与 TaskState 的对应可落地 | A2A 官方参考客户端能拉取（未对接过官方客户端） |
+| 导出件签名在 A2A 载体里仍可验 | 公开可写锚存在（仍为设计项） |
+
+样例密钥由固定测试口令派生，仅用于形态验证；产物写系统临时目录，仓库内不留任何密钥材料或高熵串——这是本仓库既有纪律（中间产物不落包内），不是这次临时加的。
+
 ## 3. 公开信三要素 ↔ 本仓库交付 ↔ 判据
 
 | 公开信要素 | 本仓库交付 | 可复现判据 |
