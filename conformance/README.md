@@ -1,7 +1,7 @@
 # conformance — coma-facts v0.1 一致性测试套件（P8）
 
 黑盒测试集：任何人实现一个「coma-facts 兼容记忆服务器」，跑通全部 MUST 用例即可声明
-`coma-facts v0.1 conformant`。用例与 `specs/conformance.md` 条款一一对应（36 条，
+`coma-facts v0.1 conformant`。用例与 `specs/conformance.md` 条款一一对应（R2 后 47 条，
 见 tests/INDEX.md）。**测试可命令化判卷，自述通过不算**——一切以命令原始输出与退出码为准。
 
 ## 快速开始（默认内存参考实现）
@@ -37,11 +37,11 @@ reference_adapter 是被测目标之一（可以引用 coma-facts-core），你�
 
 `runner.py` 输出 JSON（`python conformance/runner.py > report.json` 落盘）：
 
-- `domains`：按 FMT/STM/GOV/EXP/CLS/SEC 分组，每条含
+- `domains`：按 FMT/STM/GOV/EXP/CLS/SEC/LAY 分组，每条含
   `id` / `level`(MUST|SHOULD) / `status`(PASS|FAIL|SKIP) / `evidence` / `exit_code`。
-- `totals`：总数与 MUST 失败数；`must_failed_ids` 列出失败的 MUST 编号。
+- `totals`：总数与 MUST/SHOULD 拆分、失败数；`must_failed_ids` 列出失败的 MUST 编号。
 - **退出码**：任一 MUST 用例 FAIL → 进程退出码 1；全绿 → 0；用例缺失 → 2。
-- SHOULD 用例（FMT-07 / STM-07 / GOV-05 / CLS-06）不影响合格判定，
+- SHOULD 用例（FMT-07 / STM-07 / GOV-05 / CLS-06 / LAY-07）不影响合格判定，
   未满足项列入 `should_unmet_ids`，**实现方自述中必须声明**。
 
 每条 MUST 用例在断言失败时会打印输入、实际输出与预期判据（unittest msg 全量携带原始
@@ -49,13 +49,13 @@ reference_adapter 是被测目标之一（可以引用 coma-facts-core），你�
 
 ## 数量口径声明
 
-`specs/conformance.md` §1 与架构 §4 写「六域 35 例」，但各域表格实际合计
-FMT 7 + STM 7 + GOV 5 + EXP 7 + CLS 6 + SEC 4 = **36 条**。
-本骨架按表格实建 36 条（不删不并），差异在此声明，供规范维护方复核。
+以 `specs/conformance.md` §1.1 的权威计数表为准：R2 后七域 **47 个编号 /
+MUST 42 / SHOULD 5 / 最小实例 55**。历史演化：36（六域）→ 40（R1 +4）→ 47（R2 +7）。
+本骨架逐编号实建，不删不并；旧版本文档中的「35/36/40」只作历史痕迹，不是当前判据。
 
 ## 内存参考实现的承载声明（等价语义）
 
-reference_adapter 不是产品代码，只为让 36 条用例可判卷。与真实服务（MCP/HTTP）的等价映射：
+reference_adapter 不是产品代码，只为让 47 条用例可判卷。与真实服务（MCP/HTTP）的等价映射：
 
 | 规范判据 | 内存承载 |
 |---|---|
@@ -67,6 +67,7 @@ reference_adapter 不是产品代码，只为让 36 条用例可判卷。与真�
 | CON-GOV-05 指针化提示阈值 | value ≥ 800 字符提示（不拒绝）；阈值是参考实现选择，非规范条款 |
 | 凭据校验（CON-STM-06） | token → HMAC-SHA256 摘要，`hmac.compare_digest` 定长比较；`inspect.getsource` 可证 |
 | CON-STM-07 降级场景 | `COMA_FAKE_CREDENTIALS_FILE` 环境变量可换凭据源（用例传入空映射文件） |
+| CON-LAY 组「服务端分层 lint / 派生索引」 | reference_adapter 委托 P10 `coma-index`（被测目标之一，可引用实现；判卷用例本身不 import 任何实现，符合 R1 §3.3 反作弊） |
 
 ## 安全红线
 

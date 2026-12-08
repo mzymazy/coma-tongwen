@@ -6,18 +6,20 @@
 
 工作目录不限：脚本用自身位置定位包根，所有命令以包根为 cwd。
 
-六项判据（全部通过才 exit 0）：
+七项判据（全部通过才 exit 0）：
     1. Python 单测         python -m unittest discover -s packages/coma-facts-core/tests -v
     2. Node 单测           node --test packages/coma-facts-core/tests/model.test.mts
     3. 双语言 CLI 一致     python/python/cli.py 与 ts/cli.mts 输出逐字节 diff=0
-    4. conformance 判卷    python conformance/runner.py -> verdict=PASS、40/40、exit 0
-                           （R1 后：原 36 + CON-FMT-08/09/10 + CON-EXP-08）
-    5. 敏感扫描            CON-SEC-04 已内含；本脚本再独立扫一遍包内文本，0 命中
-    6. J1 包内无规范副本    packages/ 与 conformance/ 内不得存在与仓库根规范正文
+    4. conformance 判卷    python conformance/runner.py -> verdict=PASS、47/47、exit 0
+                           （R1：36→40；R2：40→47，新增 CON-LAY-01~07）
+    5. P10 单测            python -m unittest discover -s packages/coma-index/tests -v
+    6. 敏感扫描            CON-SEC-04 已内含；本脚本再独立扫一遍包内文本，0 命中
+    7. J1 包内无规范副本    packages/ 与 conformance/ 内不得存在与仓库根规范正文
                            （README.md / docs/*.md / specs/*.md）内容相同的 .md 文件
 
 布局（R1 §5 裁决，已发布架构）：两包顶层并列，判卷器不 import 被测实现
     packages/coma-facts-core/  P1 数据内核
+    packages/coma-index/       P10 只读派生索引（R2）
     conformance/               P8 顶层独立黑盒套件
     verify.py / Makefile / verify.ps1 / .github/workflows/verify.yml  顶层
 
@@ -149,18 +151,27 @@ def main() -> int:
         except (ValueError, OSError):
             pass
         ok = (rc == 0 and verdict == "PASS"
-              and totals.get("total") == 40
+              and totals.get("total") == 47
+              and totals.get("must_total") == 42
+              and totals.get("should_total") == 5
               and totals.get("must_failed") == 0
               and not report_missing(report_if_any(tmp)))
-        results.append(("conformance 40/40 verdict=PASS", ok,
+        results.append(("conformance 47/47 verdict=PASS", ok,
                         f"rc={rc} verdict={verdict} totals={totals}"))
 
-        # 5 敏感扫描
+        # 5 P10 单测（R2）
+        rc, tail = _run(
+            [sys.executable, "-m", "unittest", "discover", "-s", "packages/coma-index/tests", "-v"],
+            ROOT, tmp / "p10_unittest.txt")
+        ok = rc == 0 and "Ran 14 tests" in tail and "OK" in tail
+        results.append(("P10 单测 14/14", ok, f"rc={rc}"))
+
+        # 6 敏感扫描
         findings = _scan_sensitive()
         results.append(("敏感扫描 0 命中", not findings,
                         "0 findings" if not findings else f"{len(findings)} findings: {findings[:3]}"))
 
-        # 6 J1：包内无规范正文副本
+        # 7 J1：包内无规范正文副本
         bad = _check_j1()
         results.append(("J1 包内无规范正文副本", not bad,
                         "0 copy" if not bad else f"copies: {bad}"))
@@ -174,7 +185,7 @@ def main() -> int:
         print(f"[{'PASS' if ok else 'FAIL'}] {label:<34} {note}")
     all_ok = all(ok for _, ok, _ in results)
     print("-" * 64)
-    print(("ALL PASS — 6/6 判据通过" if all_ok else "FAILED — 见上方 FAIL 项"))
+    print(("ALL PASS — 7/7 判据通过" if all_ok else "FAILED — 见上方 FAIL 项"))
     return 0 if all_ok else 1
 
 

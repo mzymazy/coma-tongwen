@@ -36,7 +36,8 @@ coma-tongwen/
 │   ├── coma-mcp/               # P4 MCP 服务端参考实现（PRM/OAuth2.1）
 │   ├── coma-a2a/               # P5 A2A 只读适配器（Agent Card/Task）
 │   ├── coma-export/            # P6 coma-facts.v1.json 导出/导入
-│   └── coma-skillhub/          # P7 技能母版+哈希同步 CLI
+│   ├── coma-skillhub/          # P7 技能母版+哈希同步 CLI
+│   └── coma-index/             # P10 派生索引：只搬元数据与指针，只读
 ├── conformance/                # P8 一致性测试套件（黑盒，可测任意实现）
 ├── mappings/                   # P9 字段对照表（规范↔代码↔公开信三要素）
 ├── docs/                       # 设计文档（本文件、governance、design）
@@ -69,7 +70,7 @@ coma-tongwen/
 
 ### P5 `coma-a2a` — A2A 只读适配器（对齐 Microsoft/Google 路线）
 - `/.well-known/agent-card.json` 发布能力声明（含 `supports: coma-facts.v1` 扩展声明）。
-- 映射：一条 Fact ↔ A2A Artifact（结构化 Part 携带三态/来源）；"帮我查库"类请求 ↔ Task 生命周期八状态。
+- 映射：一条 Fact ↔ A2A `Message` 的 `data` Part（结构化携带三态/来源；与 `specs/coma-facts-v1.md` §8 同口径）；一次任务收口快照 ↔ `Artifact`；"帮我查库"类请求 ↔ Task 生命周期八状态。
 - 只读姿态写死：适配器暴露零写工具——外部 Agent 能消费我们的上下文，不能污染。
 
 ### P6 `coma-export` — 可携带性工具（接住 Notion 主张）
@@ -81,12 +82,18 @@ coma-tongwen/
 - 对应公开信"同源技能/指令复用"，我们的回答是**带校验和的技能分发**，不承诺运行时兼容。
 
 ### P8 `conformance/` — 一致性测试套件（话语权真正所在）
-- 黑盒测试集：任何人实现一个"coma-facts 兼容记忆服务器"，跑通即获声明资格。用例条款已落文档：[specs/conformance.md](../specs/conformance.md) v0.1（六域 36 例：FMT7/STM7/GOV5/EXP7/CLS6/SEC4，2026-12-08 按表内实数修正原"35"笔误），含：冒名写入必须 4xx 且零落库（CON-STM-02）、status 非法值必须拒绝、导出件 round-trip 无损（CON-EXP-04/05）、注入文本渲染后不可执行化（CON-SEC-02）、收口四要素与冻结判据（CON-CLS 组）。
+- 黑盒测试集：任何人实现一个"coma-facts 兼容记忆服务器"，跑通即获声明资格。用例条款已落文档：[specs/conformance.md](../specs/conformance.md) v0.1（R2 后七域 47 个编号 / MUST 42 / SHOULD 5：FMT10/STM7/GOV5/EXP8/CLS6/SEC4/LAY7；历史口径 36→40→47 的演化见该文档 §1.1），含：冒名写入必须 4xx 且零落库（CON-STM-02）、status 非法值必须拒绝、导出件 round-trip 无损（CON-EXP-04/05）、注入文本渲染后不可执行化（CON-SEC-02）、收口四要素与冻结判据（CON-CLS 组）、L0/L1 零泄漏与指针腐坏可检出（CON-LAY 组）。
 - 规范条款号 ↔ 测试用例号一一对应，写进 `specs/conformance.md`。
 - **这是给联盟工作组的投名状**：他们承诺"补建缺失标准"时，这套可执行判据可以直接端出去。
 
 ### P9 `mappings/` — 对照表（机器可读，防止口径漂移）
 - `letter-to-fields.yaml`：公开信三要素 → 本库字段/包；`coma-to-mcp.yaml`、`coma-to-a2a.yaml`：字段级映射。CI 校验映射表引用的字段真实存在于 P1 schema。
+
+### P10 `coma-index` — 派生索引（R2 新增，只读）
+- 依赖 P1，零写入口：只从合法 Fact 派生八字段索引条目（`ts/agent/key/summary/layer/scope/locator/content_hash`），正文留在原库、按需取、可校验、可拒取。
+- `build_index(facts)` 只收 L2/L3；L0/L1 不得入索引。`search(index, query, audience)` 默认内网，`org-internal` 条目对 `audience=external` 一律拒绝；`verify_pointer(entry, content)` 以 R1 §2.1 canonical JSON + SHA256 复算，不符即告警。
+- `lint_layer(fact, private_sources)` 实现规范 §10.2/§10.3 的三判据与双权威检查，服务端强制，不靠客户端自律；CON-LAY 组是其黑盒判卷。
+- 明确不做：厂商私有库镜像/逆向适配器/统一存储/跨库原子写。联邦制是本包的方向盘。
 
 ## 5. 与四家技术栈的对接面（明确到包）
 

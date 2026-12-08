@@ -1,4 +1,4 @@
-"""P8 conformance runner：跑全部六域 40 条用例，输出结构化 JSON 报告。
+"""P8 conformance runner：跑全部七域 47 条用例，输出结构化 JSON 报告。
 
 用法（工作目录 = work/tongwen-core）：
     python conformance/runner.py                 # 报告打到 stdout，退出码即判卷结果
@@ -6,8 +6,8 @@
     COMA_TARGET_ADAPTER=my_adapter python conformance/runner.py   # 换被测目标
 
 退出码：0 = 全部 MUST 用例 PASS；1 = 任一 MUST 用例 FAIL 或用例缺失；2 = 结构异常。
-SHOULD 用例（FMT-07 / STM-07 / GOV-05 / CLS-06）失败不影响退出码，但会列入 should_unmet_ids，
-报告与自述中必须声明。
+SHOULD 用例（FMT-07 / STM-07 / GOV-05 / CLS-06 / LAY-07）失败不影响退出码，但会列入
+should_unmet_ids，报告与自述中必须声明。
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ for p in (str(_HERE), str(_HERE / "tests")):
 
 from adapter import EVIDENCE, get_adapter  # noqa: E402
 
-#: 六域测试模块（与 specs/conformance.md 表格一一对应）
+#: 七域测试模块（与 specs/conformance.md 表格一一对应）
 TEST_MODULES = [
     ("FMT", "test_con_fmt"),
     ("STM", "test_con_stm"),
@@ -33,19 +33,21 @@ TEST_MODULES = [
     ("EXP", "test_con_exp"),
     ("CLS", "test_con_cls"),
     ("SEC", "test_con_sec"),
+    ("LAY", "test_con_lay"),
 ]
 
-#: 40 条用例 = FMT 10 + STM 7 + GOV 5 + EXP 8 + CLS 6 + SEC 4
-#: R1 §3.2 新增 FMT-08/09/10、EXP-08（共 +4），全部按表格实数建用例，不删不并。
-#: 历史：原规范写「六域 35 例」、表格实为 36；R1 §3.1 已把计数口径写入规范正文。
+#: 47 条用例 = FMT 10 + STM 7 + GOV 5 + EXP 8 + CLS 6 + SEC 4 + LAY 7
+#: R1 §3.2 新增 FMT-08/09/10、EXP-08（+4）；R2 §3 新增 LAY-01~07（+7）。
+#: 全部按表格实数建用例，不删不并。历史：36 → 40 → 47。
 ALL_CASE_IDS = [f"CON-{dom}-{i:02d}" for dom, n in
-                (("FMT", 10), ("STM", 7), ("GOV", 5), ("EXP", 8), ("CLS", 6), ("SEC", 4))
+                (("FMT", 10), ("STM", 7), ("GOV", 5), ("EXP", 8), ("CLS", 6),
+                 ("SEC", 4), ("LAY", 7))
                 for i in range(1, n + 1)]
 
 #: SHOULD 用例：不影响合格判定，未满足须在报告与自述中声明
-SHOULD_CASES = {"CON-FMT-07", "CON-STM-07", "CON-GOV-05", "CON-CLS-06"}
+SHOULD_CASES = {"CON-FMT-07", "CON-STM-07", "CON-GOV-05", "CON-CLS-06", "CON-LAY-07"}
 
-DOMAINS = ("FMT", "STM", "GOV", "EXP", "CLS", "SEC")
+DOMAINS = ("FMT", "STM", "GOV", "EXP", "CLS", "SEC", "LAY")
 
 
 def _method_name(case_id: str) -> str:
@@ -121,7 +123,7 @@ def run_all(adapter=None) -> dict:
         "format": "coma-facts-conformance-report.v1",
         "adapter": type(adapter).__module__ + "." + type(adapter).__name__,
         "generated_at": None,
-        "case_count_note": "R1 后共 40 条（FMT10+STM7+GOV5+EXP8+CLS6+SEC4），编号 40 / MUST 36 / SHOULD 4；R1 §3.2 新增 FMT-08/09/10、EXP-08",
+        "case_count_note": "R2 后共 47 条（FMT10+STM7+GOV5+EXP8+CLS6+SEC4+LAY7），编号 47 / MUST 42 / SHOULD 5；R1 新增 FMT-08/09/10、EXP-08，R2 新增 LAY-01~07",
         "domains": domains,
         "totals": {
             "total": len(rows),

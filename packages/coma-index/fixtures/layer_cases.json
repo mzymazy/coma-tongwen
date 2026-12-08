@@ -1,0 +1,68 @@
+{
+  "format": "coma-index-fixtures.v1",
+  "note": "全部为编造样例，无任何真实凭据或私人数据（FAKE- 白名单口径）。",
+  "facts": [
+    {
+      "ts": "2026-12-09T01:00:00+08:00",
+      "agent": "FAKE-DT-WB-01",
+      "key": "同文一致性判据状态",
+      "value": "R1 后判卷器共 40 个编号。失效条件：R2 合入后由 DT-WB-01 标 STALE。",
+      "status": "VERIFIED",
+      "source": "项目定义",
+      "invalidation": "R2 合入后由 DT-WB-01 标 STALE"
+    },
+    {
+      "ts": "2026-12-09T01:01:00+08:00",
+      "agent": "FAKE-DT-WB-01",
+      "key": "技能母版同步规则",
+      "value": "技能母版按哈希分发。失效条件：母版升版时由知识库标 STALE。",
+      "status": "VERIFIED",
+      "source": "项目定义",
+      "invalidation": "母版升版时由知识库标 STALE"
+    },
+    {
+      "ts": "2026-12-09T01:02:00+08:00",
+      "agent": "FAKE-LT-QW-01",
+      "key": "员工偏好-FAKE-LT-QW-01",
+      "value": "用户的健康与家庭住址属于私有偏好，不得进共享库。",
+      "status": "TODO_VERIFY",
+      "source": "项目定义"
+    },
+    {
+      "ts": "2026-12-09T01:03:00+08:00",
+      "agent": "FAKE-DT-WB-01",
+      "key": "工具中间输出快照",
+      "value": "tool output: 一段仅供本次会话使用的压缩暂存。",
+      "status": "TODO_VERIFY",
+      "source": "推测"
+    },
+    {
+      "ts": "2026-12-09T01:04:00+08:00",
+      "agent": "FAKE-DT-WB-01",
+      "key": "方案主观感受记录",
+      "value": "感觉甲方案更好。",
+      "status": "TODO_VERIFY",
+      "source": "推测"
+    },
+    {
+      "ts": "2026-12-09T01:05:00+08:00",
+      "agent": "FAKE-DT-WB-01",
+      "key": "对外只读事实样例",
+      "value": "经脱密后的对外只读条目。失效条件：脱密复核失败时标 STALE。",
+      "status": "VERIFIED",
+      "source": "项目定义",
+      "scope": "external-readonly",
+      "invalidation": "脱密复核失败时标 STALE"
+    },
+    {
+      "ts": "2026-12-09T01:06:00+08:00",
+      "agent": "FAKE-DT-WB-01",
+      "key": "个人隔离事实样例",
+      "value": "仅本人可见的隔离条目。失效条件：本人撤销时标 STALE。",
+      "status": "TODO_VERIFY",
+      "source": "项目定义",
+      "scope": "personal",
+      "invalidation": "本人撤销时标 STALE"
+    }
+  ]
+}

@@ -161,6 +161,28 @@ class TargetAdapter:
         """推翻旧收口：新线程须显式引用旧收口 key；旧收口追加失效标注而非删除。"""
         raise NotImplementedError
 
+    # ---- R2 增补契约：记忆分层与派生索引（只增不减） ----
+
+    def lint_layer(self, fact: dict, private_sources: list[dict] | None = None) -> dict:
+        """服务端分层 lint：返回 accepted/layer/scope/reasons/warnings/hint。
+
+        private_sources 为调用方显式登记的私有库条目（含 key/value/authoritative）。
+        被测目标不得读取厂商私有库本体；双权威只按显式登记项判定。
+        """
+        raise NotImplementedError
+
+    def index_build(self, facts: list[dict]) -> dict:
+        """构建只读派生索引：仅 L2/L3、八字段条目、不含正文。"""
+        raise NotImplementedError
+
+    def index_search(self, index: dict, query: str, audience: str = "internal") -> dict:
+        """检索索引：external 只认 external-readonly；零 L1/L0、零正文。"""
+        raise NotImplementedError
+
+    def verify_pointer(self, entry: dict, content: dict) -> dict:
+        """复算索引条目的 content_hash；不符即拒并告警。"""
+        raise NotImplementedError
+
 
 def get_adapter() -> TargetAdapter:
     """按环境变量 COMA_TARGET_ADAPTER 加载被测目标；默认 reference_adapter。"""

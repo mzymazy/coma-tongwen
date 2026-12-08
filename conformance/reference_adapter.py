@@ -28,8 +28,12 @@ if str(_HERE) not in sys.path:
 _CORE = _HERE.parent / "packages" / "coma-facts-core" / "python"
 if str(_CORE) not in sys.path:
     sys.path.insert(0, str(_CORE))
+_INDEX = _HERE.parent / "packages" / "coma-index" / "python"
+if str(_INDEX) not in sys.path:
+    sys.path.insert(0, str(_INDEX))
 
 from coma_facts_core import FORMAT_ID, ValidationError, validate_fact  # noqa: E402
+from coma_index import build_index, lint_layer, search, verify_pointer  # noqa: E402
 
 from adapter import AdapterError, TargetAdapter  # noqa: E402
 
@@ -569,6 +573,21 @@ class InMemoryReferenceAdapter(TargetAdapter):
             "warnings": [],
             "detail": detail,
         }
+
+
+    # ---- R2 增补契约：分层 lint 与派生索引（CON-LAY 组的执行体） ----
+
+    def lint_layer(self, fact: dict, private_sources: list[dict] | None = None) -> dict:
+        return lint_layer(fact, private_sources)
+
+    def index_build(self, facts: list[dict]) -> dict:
+        return build_index(facts)
+
+    def index_search(self, index: dict, query: str, audience: str = "internal") -> dict:
+        return search(index, query, audience)
+
+    def verify_pointer(self, entry: dict, content: dict) -> dict:
+        return verify_pointer(entry, content)
 
 
 def create_adapter() -> TargetAdapter:
