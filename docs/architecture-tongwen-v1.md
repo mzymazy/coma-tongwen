@@ -81,7 +81,7 @@ coma-tongwen/
 - 对应公开信"同源技能/指令复用"，我们的回答是**带校验和的技能分发**，不承诺运行时兼容。
 
 ### P8 `conformance/` — 一致性测试套件（话语权真正所在）
-- 黑盒测试集：任何人实现一个"coma-facts 兼容记忆服务器"，跑通即获声明资格。用例条款已落文档：[specs/conformance.md](../specs/conformance.md) v0.1（六域 35 例），含：冒名写入必须 4xx 且零落库（CON-STM-02）、status 非法值必须拒绝、导出件 round-trip 无损（CON-EXP-04/05）、注入文本渲染后不可执行化（CON-SEC-02）、收口四要素与冻结判据（CON-CLS 组）。
+- 黑盒测试集：任何人实现一个"coma-facts 兼容记忆服务器"，跑通即获声明资格。用例条款已落文档：[specs/conformance.md](../specs/conformance.md) v0.1（六域 36 例：FMT7/STM7/GOV5/EXP7/CLS6/SEC4，2026-12-08 按表内实数修正原"35"笔误），含：冒名写入必须 4xx 且零落库（CON-STM-02）、status 非法值必须拒绝、导出件 round-trip 无损（CON-EXP-04/05）、注入文本渲染后不可执行化（CON-SEC-02）、收口四要素与冻结判据（CON-CLS 组）。
 - 规范条款号 ↔ 测试用例号一一对应，写进 `specs/conformance.md`。
 - **这是给联盟工作组的投名状**：他们承诺"补建缺失标准"时，这套可执行判据可以直接端出去。
 
