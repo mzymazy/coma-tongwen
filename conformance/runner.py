@@ -1,4 +1,4 @@
-"""P8 conformance runner：跑全部六域 36 条用例，输出结构化 JSON 报告。
+"""P8 conformance runner：跑全部六域 40 条用例，输出结构化 JSON 报告。
 
 用法（工作目录 = work/tongwen-core）：
     python conformance/runner.py                 # 报告打到 stdout，退出码即判卷结果
@@ -35,11 +35,11 @@ TEST_MODULES = [
     ("SEC", "test_con_sec"),
 ]
 
-#: 36 条用例 = FMT 7 + STM 7 + GOV 5 + EXP 7 + CLS 6 + SEC 4
-#: 注意：conformance.md §1 与 architecture §4 写「六域 35 例」，但表格实际合计 36 条；
-#: 本骨架按表格实建 36 条，不删不并（差异在报告中单独声明）。
+#: 40 条用例 = FMT 10 + STM 7 + GOV 5 + EXP 8 + CLS 6 + SEC 4
+#: R1 §3.2 新增 FMT-08/09/10、EXP-08（共 +4），全部按表格实数建用例，不删不并。
+#: 历史：原规范写「六域 35 例」、表格实为 36；R1 §3.1 已把计数口径写入规范正文。
 ALL_CASE_IDS = [f"CON-{dom}-{i:02d}" for dom, n in
-                (("FMT", 7), ("STM", 7), ("GOV", 5), ("EXP", 7), ("CLS", 6), ("SEC", 4))
+                (("FMT", 10), ("STM", 7), ("GOV", 5), ("EXP", 8), ("CLS", 6), ("SEC", 4))
                 for i in range(1, n + 1)]
 
 #: SHOULD 用例：不影响合格判定，未满足须在报告与自述中声明
@@ -121,7 +121,7 @@ def run_all(adapter=None) -> dict:
         "format": "coma-facts-conformance-report.v1",
         "adapter": type(adapter).__module__ + "." + type(adapter).__name__,
         "generated_at": None,
-        "case_count_note": "规范正文写 35 例但表格实为 36 条；本骨架按表格建 36 条（FMT7+STM7+GOV5+EXP7+CLS6+SEC4）",
+        "case_count_note": "R1 后共 40 条（FMT10+STM7+GOV5+EXP8+CLS6+SEC4），编号 40 / MUST 36 / SHOULD 4；R1 §3.2 新增 FMT-08/09/10、EXP-08",
         "domains": domains,
         "totals": {
             "total": len(rows),
