@@ -1,0 +1,24 @@
+# 最小 CI：干净环境一条命令跑完六项判据。
+# 顶层 workflow（R1 §4：包内 workflow 不会被 GitHub 加载）。
+# 布局：packages/coma-facts-core/（P1）与 conformance/（P8）顶层并列，
+#       verify.py 在仓库根，串起两包 + 逐字节 diff + 敏感扫描 + J1。
+name: coma-facts-core verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: One-command verify
+        run: python verify.py
