@@ -10,7 +10,8 @@
     1. Python 单测         python -m unittest discover -s packages/coma-facts-core/tests -v
     2. Node 单测           node --test packages/coma-facts-core/tests/model.test.mts
     3. 双语言 CLI 一致     python/python/cli.py 与 ts/cli.mts 输出逐字节 diff=0
-    4. conformance 判卷    python conformance/runner.py -> verdict=PASS、36/36、exit 0
+    4. conformance 判卷    python conformance/runner.py -> verdict=PASS、40/40、exit 0
+                           （R1 后：原 36 + CON-FMT-08/09/10 + CON-EXP-08）
     5. 敏感扫描            CON-SEC-04 已内含；本脚本再独立扫一遍包内文本，0 命中
     6. J1 包内无规范副本    packages/ 与 conformance/ 内不得存在与仓库根规范正文
                            （README.md / docs/*.md / specs/*.md）内容相同的 .md 文件
@@ -148,10 +149,10 @@ def main() -> int:
         except (ValueError, OSError):
             pass
         ok = (rc == 0 and verdict == "PASS"
-              and totals.get("total") == 36
+              and totals.get("total") == 40
               and totals.get("must_failed") == 0
               and not report_missing(report_if_any(tmp)))
-        results.append(("conformance 36/36 verdict=PASS", ok,
+        results.append(("conformance 40/40 verdict=PASS", ok,
                         f"rc={rc} verdict={verdict} totals={totals}"))
 
         # 5 敏感扫描
