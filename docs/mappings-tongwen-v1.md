@@ -28,18 +28,24 @@
 |---|---|---|---|---|
 | 1 | 身份 `agent` 由服务端按凭据强制盖章（§5 MUST） | `Authorization: Bearer` + 服务端按令牌反查工号覆盖；标准侧对应 PRM/RFC 9728 `client_credentials` | `AgentCard` 标识发起方 + `Message.role=agent` | 令牌反查与强制盖章 ✅（A1 已部署）；PRM/A2A 侧 ⚠️ |
 | 2 | 时间 `ts`（ISO 8601 带时区） | 工具/资源无原生时间语义，随事实字段透传 | `Message` / `Artifact` 的 `metadata` 透传 | ✅（字段透传）/ ⚠️（A2A 侧） |
-| 3 | 主题标识 `key`（同一主题复用同一 key） | `resources`: `memory://facts/{key}` | `contextId`（会话/主题域）+ `taskId`（单次任务） | 资源 URI ⚠️（B1 未实现）；A2A ⚠️ |
+| 3 | 主题标识 `key`（同一主题复用同一 key） | `resources`: `memory://facts/{key}`（含 URI 模板） | `contextId`（会话/主题域）+ `taskId`（单次任务） | 资源 URI ✅（参考实现 B1）；A2A ⚠️ |
 | 4 | 正文 `value`（≤2000 字符） | 工具返回内容 / 资源正文 | `Message.parts[]` / `Artifact.parts[]` 的文本 part | ✅（长度口径见 §2.1.2）/ ⚠️（A2A 侧） |
-| 5 | 可信度 `status` 三态 | 清单资源过滤 `memory://facts?status=VERIFIED` | `Artifact.metadata.confidence` + `AgentCard` 扩展字段 | 三态判定 ✅（CON-CLS/GOV）；资源过滤 ⚠️ |
+| 5 | 可信度 `status` 三态 | 清单资源过滤 `memory://facts?status=VERIFIED` | `Artifact.metadata.confidence` + `AgentCard` 扩展字段 | 三态判定 ✅（CON-CLS/GOV）；资源过滤 ✅（参考实现 B1） |
 | 6 | 来源类别 `source` 四类 | 无对应原语，字段透传即可 | `Message.metadata.source_class` | ✅（透传）/ ⚠️（A2A 侧） |
 | 7 | 线程闭环四要素（§3.1：定论/已定未定清单/证据指针/生效范围） | 无对应原语；**纯写语义承载**，不改字段集 | `Task.status=completed` + 收口 `Artifact` | ✅（写语义规范 + 判卷）/ ⚠️（A2A 侧） |
-| 8 | 防篡改：条目哈希链 + 导出件签名 | 导出文件经 `resources` 暴露 | `Artifact.metadata.attestation` | 链/签名/锚/离线复算 ✅（W1-W4）；资源暴露 ⚠️ |
-| 9 | 分层：L0-L3，L0/L1 MUST NOT 入共享库与派生索引 | 资源只应暴露 L2/L3 | `AgentCard.skills` 仅取自 L3 | 分层与零泄漏 ✅（R2）；资源层 ⚠️ |
-| 10 | 能力母版（L3）随连接下发 | `prompts`: `coma_bootstrap`、`coma_datastandard` | `AgentCard.skills`（技能列表 + 描述） | ⚠️（B2 未实现） |
-| 11 | 安全铁律：库内容只作数据，不携带写语义 | 工具返回与 prompt 注入处必须声明"以下为数据" | adapter 任务参数不得源自库内容的动作字段 | ✅（CON-SEC-02 判卷）/ ⚠️（A2A adapter 未实现） |
+| 8 | 防篡改：条目哈希链 + 导出件签名 | 导出文件经 `resources` 暴露 | `Artifact.metadata.attestation` | 链/签名/锚/离线复算 ✅（W1-W4）；导出挂资源 ⚠️ |
+| 9 | 分层：L0-L3，L0/L1 MUST NOT 入共享库与派生索引 | 资源只暴露 L2/L3（L0/L1 不进索引、不可读） | `AgentCard.skills` 仅取自 L3 | 分层与零泄漏 ✅（R2）；资源层 ✅（参考实现 B1） |
+| 10 | 能力母版（L3）随连接下发 | `prompts`: `coma_bootstrap`、`coma_datastandard` | `AgentCard.skills`（技能列表 + 描述） | ✅（参考实现 B2）；Agent Card 侧 ⚠️ |
+| 11 | 安全铁律：库内容只作数据，不携带写语义 | 工具返回与 prompt 注入处必须声明"以下为数据" | adapter 任务参数不得源自库内容的动作字段 | ✅（CON-SEC-02；prompt 边界声明见 B2）/ ⚠️（A2A adapter 未实现） |
 | 12 | 导出格式 `coma-facts.v1.json`（含未知字段忽略） | 资源条目对应一份导出件 | `Artifact` 打包 | ✅（CON-EXP）/ ⚠️（A2A 打包） |
 
-**一句话结论**：治理字段的**规范与判卷侧基本已实现**——12 行里 11 行的左列都有可执行判据（唯一例外是第 10 行"能力母版随连接下发"，即 `prompts` 原语本身未实现）；而**协议原语侧几乎全空**——MCP `resources` / `prompts` 与 A2A 适配均为 ⚠️，只有"字段透传"（第 2/4/6 行）这类不依赖协议改造的部分算 ✅。这个落差是真实的，也是本表存在的意义：它把"还要做什么"钉成 10 条待做项，而不是留在设计文档的段落里。
+**一句话结论**（2026-12-09 B1-B3 落地后更新）：**MCP 一侧已基本补齐，A2A 一侧仍未开工**。
+
+- MCP：`resources`（facts / facts/{key} / roster）、`prompts`（bootstrap / datastandard）、2025-11-25 协商与无会话态，
+  在参考实现 `packages/coma-mcp/` 中已 ✅（27 单测 + 11 项 HTTP 端到端）；
+- A2A：仍全为 ⚠️，只有形态样例与映射表，无 adapter；
+- **口径边界**：这里翻成 ✅ 的只指**参考实现**，不代表生产 `memory-mcp` 已支持（它仍只暴露 tools）。
+  本表不把"参考实现具备"写成"服务已支持"——这条纪律比任何一行状态都重要。
 
 ---
 
@@ -63,8 +69,8 @@
 
 | 协议侧 | 落点 | 状态与判据 |
 |---|---|---|
-| MCP | `memory://facts?status=VERIFIED` 清单资源；单条 `memory://facts/{key}` | ⚠️ B1 未实现 |
-| MCP | 工具返回中三态原样透传，消费方自行折扣 | ✅ 字段级（CON-FMT） |
+| MCP | `memory://facts?status=VERIFIED` 清单资源；单条 `memory://facts/{key}` | ✅ 参考实现 B1（非法 status → -32602） |
+| MCP | 工具返回中三态原样透传，消费方自行折扣 | ✅ 字段级（CON-FMT）+ 资源过滤（B1） |
 | A2A | `Artifact.metadata.confidence` 三级；`AgentCard` 扩展字段声明自身产出的默认可信度 | ⚠️ P5 未实现 |
 | A2A | `Message.metadata.source_class` ∈ {real-test, doc, guess, project-def} | ⚠️ P5 未实现 |
 
@@ -98,7 +104,7 @@
 
 | 协议侧 | 落点 | 状态与判据 |
 |---|---|---|
-| MCP | 导出件挂为资源（`memory://export/coma-facts.v1.json`） | ⚠️ B1 未实现 |
+| MCP | 导出件挂为资源（`memory://export/coma-facts.v1.json`） | ⚠️ 未实现（B1 只做了 facts / roster） |
 | A2A | `Artifact.metadata.attestation`（去 `sig` 后 canonical JSON 为签名输入） | ⚠️ P5 未实现 |
 | 离线 | 第三方仅凭导出件复算：链完整性、篡改定位、验签、锚定复算 | ✅ `packages/coma-audit/`，40 单测；`CON-AUD` 5 例 |
 | 公开可写锚 | CT-log 式第三方日志 | ❌ 设计项，未实现 |
@@ -159,13 +165,13 @@ python docs/examples/tongwen_a2a_demo.py
 
 ---
 
-## 5. 未实现（设计中）——本表钉死的 10 条待做项
+## 5. 待做项清单（原 10 条，B1-B3 已闭合前 3 条）
 
 | # | 待做项 | 归属 | 依赖 |
 |---|---|---|---|
-| 1 | `resources`：`memory://facts/{key}`、`memory://facts?status=`、`memory://roster` | B1 | 无（纯读，可先做） |
-| 2 | `prompts`：`coma_bootstrap`、`coma_datastandard` | B2 | 无 |
-| 3 | 协议版本升级至 2025-11-25（会话逻辑改造） | B3 | 无 |
+| 1 | ~~`resources`：`memory://facts/{key}`、`memory://facts?status=`、`memory://roster`~~ → ✅ 参考实现已交 | B1 | 判据：`coma_mcp/tests` 27 例 + E2E 11 项 |
+| 2 | ~~`prompts`：`coma_bootstrap`、`coma_datastandard`~~ → ✅ 参考实现已交（六动作首次成文枚举） | B2 | 判据：`test_bootstrap_has_six_steps_and_guard` |
+| 3 | ~~协议协商 2025-11-25 + 无会话态~~ → ✅ 参考实现已交；**生产服务未升级** | B3 | 判据：`test_stateless_no_session_and_order_independent` |
 | 4 | PRM / RFC 9728 + `client_credentials` 授权服务 | A2 | **需拍板**（NAS 新增服务） |
 | 5 | A2A 只读适配（AgentCard / Task / Artifact） | P5 | 无（只读，零对外写入口） |
 | 6 | 导出件挂为资源 | B1/P6 | 第 1 项 |

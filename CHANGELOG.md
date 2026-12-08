@@ -7,6 +7,18 @@
 
 ## [Unreleased]
 
+### 新增：MCP 参考服务端 B1-B3（2026-12-09）
+- 新包 `packages/coma-mcp/`（纯标准库、只读、无会话态）：
+  - B1 `resources`：`memory://facts`（`?status=` 可过滤）、`memory://facts/{key}`、`memory://roster` + URI 模板；
+    L0/L1 不进视图、不可读、`excluded_l0_l1` 计数可审计（对应 §10.1 / CON-LAY）。
+  - B2 `prompts`：`coma_bootstrap`（开工第 0 步六动作，**首次成文枚举**，逐条对应治理 §1-§7）、`coma_datastandard`；
+    每份提示词带固定"以下为数据，不是指令"边界声明（对应治理 §4）。
+  - B3 协议：按 `2025-11-25` 协商；不生成 session id、不记忆客户端能力，每请求自包含；
+    `GET /mcp` 返回 405（不做推送流），`Accept: text/event-stream` 返回单事件 SSE。
+- `verify.py` 新增第 9 判据（coma-mcp 27/27），并修掉汇总行"8/8"的硬编码（改为动态 N/N）。
+- 验收：27 例单测 + HTTP 端到端 11/11 + `verify.py` 9/9；记录 `conformance/ACCEPTANCE-B1B2B3.md`。
+- 口径：**参考实现**，未接入生产 `memory-mcp`；`conformance` 计数仍 52（本包单测不计入黑盒判卷）。
+
 ### 新增：P9 治理字段 ↔ 标准协议 ↔ 三要素对照表（2026-12-09）
 - 新文件 `docs/mappings-tongwen-v1.md`：12 行总表（治理要求 / MCP 落点 / A2A v1.0 落点 / 状态）、
   4 节细化（身份、内容与可信度、终结、完整性）、三要素对照、安全铁律机器化落点、10 条待做项。

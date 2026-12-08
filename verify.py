@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""coma-facts-core 一键自检（clone 后一条命令跑完全部六项判据）。
+"""coma-facts-core 一键自检（clone 后一条命令跑完全部九项判据）。
 
 用法：
     python verify.py
 
 工作目录不限：脚本用自身位置定位包根，所有命令以包根为 cwd。
 
-八项判据（全部通过才 exit 0）：
+九项判据（全部通过才 exit 0）：
     1. Python 单测         python -m unittest discover -s packages/coma-facts-core/tests -v
     2. Node 单测           node --test packages/coma-facts-core/tests/model.test.mts
     3. 双语言 CLI 一致     python/python/cli.py 与 ts/cli.mts 输出逐字节 diff=0
@@ -18,6 +18,8 @@
                            （README.md / docs/*.md / specs/*.md）内容相同的 .md 文件
     8. coma-audit 单测     python -m unittest discover -s packages/coma-audit/tests -v
                            （W4：W1 22 + W2 9 + W3 9 = 40 例）
+    9. coma-mcp 单测       python -m unittest discover -s packages/coma-mcp/tests -v
+                           （B1 resources / B2 prompts / B3 协议协商与无会话态，27 例）
 
 布局（R1 §5 裁决，已发布架构）：包顶层并列，判卷器不 import 被测实现
     packages/coma-facts-core/  P1 数据内核
@@ -185,6 +187,13 @@ def main() -> int:
             ROOT, tmp / "audit_unittest.txt")
         ok = rc == 0 and "Ran 40 tests" in tail and "OK" in tail
         results.append(("coma-audit 单测 40/40", ok, f"rc={rc}"))
+
+        # 9 coma-mcp 单测（B1 resources / B2 prompts / B3 协议）
+        rc, tail = _run(
+            [sys.executable, "-m", "unittest", "discover", "-s", "packages/coma-mcp/tests", "-v"],
+            ROOT, tmp / "mcp_unittest.txt")
+        ok = rc == 0 and "Ran 27 tests" in tail and "OK" in tail
+        results.append(("coma-mcp 单测 27/27", ok, f"rc={rc}"))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -195,7 +204,9 @@ def main() -> int:
         print(f"[{'PASS' if ok else 'FAIL'}] {label:<34} {note}")
     all_ok = all(ok for _, ok, _ in results)
     print("-" * 64)
-    print(("ALL PASS — 8/8 判据通过" if all_ok else "FAILED — 见上方 FAIL 项"))
+    total = len(results)
+    passed = sum(1 for _, ok, _ in results if ok)
+    print((f"ALL PASS — {passed}/{total} 判据通过" if all_ok else f"FAILED — {passed}/{total} 通过，见上方 FAIL 项"))
     return 0 if all_ok else 1
 
 
