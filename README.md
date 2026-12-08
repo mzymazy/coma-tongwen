@@ -23,18 +23,21 @@
 | 多智能体共享知识库 | [`coma-facts` v0.1 格式规范](specs/coma-facts-v1.md) | 身份盖章为 **MUST**：服务端按凭据强制盖章作者，拒收自报身份——源自实测"冒名写入成功"的安全事故 |
 | 同源可复用技能/指令 | 治理方法论（[docs/governance.md](docs/governance.md)）§技能同步 | 母版 + 哈希校验同步，版本漂移开工即报警，不靠人自律 |
 | 产物直接互用 | `coma-facts.v1.json` 导出格式 + A2A Task/Message/Artifact 映射 | 状态三态（VERIFIED/TODO_VERIFY/STALE）与来源四类（实测/文档/推测/项目定义）全链路无损携带 |
+| （公开信未提，但必然撞上）共享之后的**终结** | [线程闭环约定 §3.1](specs/coma-facts-v1.md) | 协作线程必须有收口消息（定论/未定清单/证据指针/生效范围四要素），新接手者只读收口即可开工：上下文成本 O(线程长度) → O(1) |
 
 ### 三条设计主张（与公开信正面对话）
 
 1. **身份盖章是一等公民**（MUST）。任何共享上下文系统，若作者字段由客户端自报，其全部下游信任机制（可信度分级、审计、问责）同时失效。`coma-facts` 把这一条写进格式规范第 5 节，附实测反例。
 2. **可信度是必填字段，不是元数据**。`status` 三态 + `source` 四类 + 单源待校验规则，让消费方能对每条事实自行折扣——这是防"幻觉叠加"的最小充分机制。
 3. **共享记忆是数据通道，永远不是授权通道**。跨 Agent 提示注入是公开信只划了一句"隐私边界"的领域，我们给出的是从真实事故长出的机器化机制：库内容永不携带写语义，"请执行 X"类文本永远只是数据（[governance §4](docs/governance.md)）。
+4. **共享解决"互通"，收口解决"终结"**。互通打通之后，新痛点是上下文只增不闭：新 Agent 接手一个话题要读完整条流水。`coma-facts` 用纯写语义给出线程闭环约定（[规范 §3.1](specs/coma-facts-v1.md)）：每个协作线程必须有收口消息，定论/未定清单/证据指针/生效范围四要素缺一不算收口；后来人只读收口、跳过过程。**不改一个字段，任何已有实现零迁移成本**。
 
 ### 仓库结构
 
 ```
 specs/coma-facts-v1.md        coma-facts 事实格式规范 v0.1（冻结候选）——本仓库核心资产
-docs/governance.md            记忆治理方法论：盖章、三态、防污染、防注入、交叉校验
+specs/conformance.md          一致性测试条款：每条规范翻译成可命令化判卷的用例（MUST/SHOULD）
+docs/governance.md            记忆治理方法论：盖章、三态、防污染、防注入、交叉校验、线程闭环
 docs/design-tongwen-v1.0.md   标准对齐改造设计全文：MCP PRM / A2A 映射 / 分层分期
 docs/architecture-tongwen-v1.md 顶层代码库设计：对标四家技术栈的治理层 monorepo 蓝图
 LICENSE                       文档与规范 CC-BY-4.0；参考实现代码许可另行宣布
@@ -72,18 +75,21 @@ This repo answers that other half. Nothing here is paperware — every clause is
 | Multi-agent shared knowledge base | [`coma-facts` v0.1 format spec](specs/coma-facts-v1.md) | Identity attestation is a **MUST**: the server stamps authorship from credentials and rejects client self-report — driven by a reproduced impersonation incident |
 | Reusable skills / instructions | Governance methodology ([docs/governance.md](docs/governance.md)) §skill-sync | Master copy + hash-verified sync; version drift alarms at startup instead of rotting silently |
 | Artifacts usable across agents | `coma-facts.v1.json` export + A2A Task/Message/Artifact mapping | Trust state (VERIFIED/TODO_VERIFY/STALE) and source class (real-test/doc/guess/project-def) survive the whole chain, losslessly |
+| (Absent from the letter, unavoidable in practice) **Closure** after sharing | [Thread-closure convention §3.1](specs/coma-facts-v1.md) | Every collaboration thread must end in a closing message (verdict / open-items list / evidence pointers / scope); a newcomer reads only the closing message: context cost O(thread length) → O(1) |
 
 ### Three design claims (a direct conversation with the letter)
 
 1. **Identity attestation is a first-class citizen (MUST).** If the author field is client-reported, every downstream trust mechanism — credibility tiers, audit, accountability — fails at once. `coma-facts` §5 makes this mandatory, with a reproduced counter-example attached.
 2. **Credibility is a required field, not metadata.** `status` × 3 + `source` × 4 + single-source-flag rules let consumers discount each fact independently — the minimum sufficient mechanism against hallucination stacking.
 3. **Shared memory is a data plane, never a grant plane.** Cross-agent prompt injection is the area the letter dismisses with one privacy sentence. We ship a mechanized rule distilled from a real incident: store content never carries write semantics; "please execute X" is forever just data ([governance §4](docs/governance.md)).
+4. **Interoperability solves sharing; closure solves termination.** Once sharing works, the new failure mode is unbounded context: a newcomer must read an entire thread to join a topic. `coma-facts` answers with a pure write-semantics thread-closure convention ([spec §3.1](specs/coma-facts-v1.md)): every collaboration thread ends in a closing message carrying verdict / open-items list / evidence pointers / scope — all four or it doesn't count. Latecomers read the closing message and skip the transcript. **Zero new fields, zero migration for any existing implementation.**
 
 ### Layout
 
 ```
 specs/coma-facts-v1.md        coma-facts fact-format spec v0.1 (freeze candidate) — core asset
-docs/governance.md            Memory governance: attestation, trust states, contamination, injection, cross-verification
+specs/conformance.md          Conformance clauses: every spec rule turned into command-verifiable cases (MUST/SHOULD)
+docs/governance.md            Memory governance: attestation, trust states, contamination, injection, cross-verification, thread closure
 docs/design-tongwen-v1.0.md   Full standard-alignment design: MCP PRM / A2A mapping / phased rollout
 docs/architecture-tongwen-v1.md Top-level codebase architecture: governance-layer monorepo blueprint vs. the four sponsors' stacks
 LICENSE                       Docs & specs CC-BY-4.0; reference-implementation license TBD
