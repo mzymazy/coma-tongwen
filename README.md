@@ -44,6 +44,7 @@ docs/governance.md            记忆治理方法论：盖章、三态、防污�
 docs/audit-trail-design-v0.1.md 可审计账本设计（哈希链+离线锚+身份密钥，威胁模型与未定项全公开）
 docs/design-tongwen-v1.0.md   标准对齐改造设计全文：MCP PRM / A2A 映射 / 分层分期
 docs/architecture-tongwen-v1.md 顶层代码库设计：对标四家技术栈的治理层 monorepo 蓝图
+docs/mappings-tongwen-v1.md   治理字段 ↔ MCP/A2A 原语 ↔ 公开信三要素对照表（对外可提交材料，逐行标已实现/已设计）
 packages/coma-facts-core/     参考实现 P1：事实模型 + 校验 + schema（Python/TypeScript 双语言，输出逐字节一致）
 packages/coma-index/          参考实现 P10：L0-L3 分层只读派生索引（lint_layer/build_index/search，L0/L1 不入索引）
 packages/coma-audit/          参考实现 W1-W4：哈希链、Ed25519 attestation、日 Merkle 根锚、离线复算
@@ -61,7 +62,7 @@ python verify.py   # 期望：ALL PASS — 8/8 判据通过，含 conformance 52
 
 - ~~服务端鉴权升级~~ → **A1 一人一号已实现并在生产部署**：令牌↔工号动态注册表、服务端强制盖章、旧令牌过渡期只读、`transition/strict` 双模式开关，`strict` 下冒名写入被拒且零落库（验收见 `conformance/ACCEPTANCE-R1.md` 与库内 V1/V2/V5 记录）。**A2 标准鉴权元数据（PRM / RFC 9728、client_credentials）尚未实现**，需新增内网授权服务，待拍板后启动；
 - 参考实现第二、三批：R2 记忆分层索引（P10）、审计链 W1-W4 已实现（`packages/coma-index/`、`packages/coma-audit/`）；**A2A v1.0 只读适配（P5）尚未实现**，映射已在设计文档定稿；
-- 治理字段 ↔ MCP/A2A 字段 ↔ 公开信三要素对照表，作为可向联盟工作组提交的参考实现材料（未完成）；
+- ✅ 治理字段 ↔ MCP/A2A 字段 ↔ 公开信三要素对照表：[`docs/mappings-tongwen-v1.md`](docs/mappings-tongwen-v1.md)。逐行标注"已实现 / 已设计未实现 / 缺"，并给出 10 条待做项与三个**建议写进标准的判断点**（A2A `Message` 缺作者凭据位、`completed` 不保证结论可复算、注入防护要求可判卷的来源标注）；
 - 规范修订走 Pull Request，先冻结后广播，拒绝静默漂移——治理从自己做起。
 
 **如果 `coma-facts` 能为这场标准讨论提供一个可用的治理基线，本仓库的目的就达到了。欢迎拍砖，尤其欢迎对 §5 身份盖章与治理方法论 §4 反注入机制的挑战。**
@@ -111,6 +112,7 @@ docs/governance.md            Memory governance: attestation, trust states, cont
 docs/audit-trail-design-v0.1.md Audit-trail design (hash chain + offline anchor + identity keys; threat model and open items in the open)
 docs/design-tongwen-v1.0.md   Full standard-alignment design: MCP PRM / A2A mapping / phased rollout
 docs/architecture-tongwen-v1.md Top-level codebase architecture: governance-layer monorepo blueprint vs. the four sponsors' stacks
+docs/mappings-tongwen-v1.md   Governance fields ↔ MCP/A2A primitives ↔ the letter's three pillars (submittable material; every row marked implemented/designed)
 packages/coma-facts-core/     Reference implementation P1: fact model + validation + schema (Python/TypeScript, byte-identical output)
 packages/coma-index/          Reference implementation P10: L0-L3 layered read-only derived index (lint_layer/build_index/search; L0/L1 excluded)
 packages/coma-audit/          Reference implementation W1-W4: hash chain, Ed25519 attestation, daily Merkle root anchor, offline recomputation
@@ -128,7 +130,7 @@ python verify.py   # expect: ALL PASS — 8/8 criteria, including conformance 52
 
 - ~~Server authorization upgrade~~ → **A1 one-agent-one-token is implemented and deployed in production**: dynamic token↔agent registry, server-side forced attestation, legacy-token read-only during transition, `transition/strict` dual mode; under `strict`, impersonated writes are rejected with zero records admitted (see `conformance/ACCEPTANCE-R1.md` and the in-store V1/V2/V5 evidence). **A2 standard authorization metadata (PRM / RFC 9728, client_credentials) is not implemented** — it needs a new internal authorization service and an explicit go-ahead;
 - Second and third reference-implementation batches: R2 layered memory index (P10) and audit chain W1-W4 are implemented (`packages/coma-index/`, `packages/coma-audit/`); the **A2A v1.0 read-only adapter (P5) is not implemented**, though its mapping is finalized in the design doc;
-- A mapping table — governance fields ↔ MCP/A2A fields ↔ the letter's three pillars — as working-group-ready reference material (not yet done);
+- ✅ Mapping table — governance fields ↔ MCP/A2A fields ↔ the letter's three pillars: [`docs/mappings-tongwen-v1.md`](docs/mappings-tongwen-v1.md). Every row is marked implemented / designed-not-implemented / missing, with 10 open items and three **judgement calls worth writing into a standard** (A2A `Message` has no credential slot for authorship; `completed` does not imply a recomputable conclusion; injection defense must make data/provenance labelling adjudicable);
 - Spec revisions move by Pull Request: freeze first, broadcast second, no silent drift. Governance starts at home.
 
 **If `coma-facts` gives this standards conversation a usable governance baseline, this repo has done its job. Bring challenges — especially against §5 identity attestation and governance §4 injection defenses.**
