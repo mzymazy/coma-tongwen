@@ -1,0 +1,67 @@
+# 变更记录 / Changelog
+
+口径：只记"已进 main 且可复现"的变更。每条都给出可自证的判据；未实现的设计项一律写在
+"未实现（设计中）"里，不混入已发布能力。
+
+---
+
+## [Unreleased]
+
+### 文档真实性对齐（2026-12-09）
+- `README.md`：删除两处已失真的"审计链未实现"表述（中/英），改为如实说明**已实现部分**
+  （条目哈希链、Ed25519 导出件签名、日 Merkle 根、离线复算）与**仍属设计项**（公开可写锚）；
+  仓库结构补入 `conformance/`、`packages/coma-index/`、`packages/coma-audit/`、`verify.py`；
+  "下一步"按实际状态改写（A1 已部署、A2 未实现、A2A 适配未实现）。
+- 新增本 `CHANGELOG.md`。
+
+## [0.4.0] — 2026-12-08 · `0afa3272`
+
+### 新增：可审计账本 W1-W4（`packages/coma-audit/`）
+- W1 条目哈希链：`entry_hash = sha256(canonical_json(fact) + prev_hash)`，篡改/删除可定位到条。
+- W2 attestation + Ed25519：RFC 8032 纯标准库实现（扩展射影坐标）；官方 TEST 1-3 向量断言，
+  并与 Node 内置 crypto 双向互签互验。
+- W3 日 Merkle 根 + 锚点登记 + 断网离线复算（`verify_anchor_cli.py`）。
+- W4 conformance 新增 `AUD` 域 5 例；规范条款入 `specs/conformance.md` §9。
+- 判据：`coma-audit` 单测 40/40；`verify.py` 8/8 全绿；`conformance` 52/52。
+- 验收记录：`conformance/ACCEPTANCE-W4.md`。
+
+## [0.3.0] — 2026-12-08 · `44e3cb11`
+
+### 新增：记忆分层 R2（`packages/coma-index/`）
+- L0-L3 四层口径 + `LAY` 一致性组 7 例（前六 MUST，第七条 SHOULD）。
+- P10 只读派生索引：`lint_layer` / `build_index` / `search` / `verify_pointer` + CLI，14 单测。
+- 硬规则：L0/L1 不入索引（零泄漏），指针腐坏可检出。
+- 判据：`verify.py` 7/7；`conformance` 47/47。
+- 验收记录：`conformance/ACCEPTANCE-R2.md`。
+
+## [0.2.0] — 2026-12-08 · `2b583e6d`
+
+### 新增：文本哈希基线 R1
+- 哈希口径固定：UTF-8 无 BOM、LF 归一（CRLF/CR → LF）、Unicode 码点计长、canonical JSON、
+  SHA256、与 git 对象字节对齐。
+- `conformance` 新增 `CON-FMT-08/09/10`、`CON-EXP-08`；计数口径 36 → 40。
+- Python / TypeScript 双语言实现输出逐字节一致（diff=0）。
+- 验收记录：`conformance/ACCEPTANCE-R1.md`。
+
+### 新增：TW-P1-R 两包布局
+- `verify.py` 一键自检；参考实现拆为 `packages/coma-facts-core/` 与 `conformance/`；
+  Apache-2.0 许可宣布。
+
+## [0.1.0] — 2026-12-08 · `705c62ea`（tag: `v0.1`）
+
+### 首发
+- `specs/coma-facts-v1.md`：事实格式规范 v0.1（冻结候选）——身份盖章为 MUST，`status` 三态、
+  `source` 四类、key 中文硬校验、2000 字符上限、线程闭环约定。
+- `specs/conformance.md`：一致性条款，每条规范翻译为可命令化判卷用例。
+- `docs/governance.md`、`docs/audit-trail-design-v0.1.md`、`docs/design-tongwen-v1.0.md`、
+  `docs/architecture-tongwen-v1.md`。
+
+---
+
+## 未实现（设计中，不计入任何已发布能力）
+
+- `A2` 标准鉴权元数据：PRM / RFC 9728、`client_credentials`、内网授权服务（待拍板）。
+- `P5` A2A v1.0 只读适配（Agent Card / Task / Artifact 映射已定稿，未实现）。
+- 公开可写锚（CT-log 式第三方日志）：哈希链与离线锚已实现，公开可写锚仍为设计项。
+- `P2/P3/P4/P6/P7/P9` 其余包：attest、gov、mcp+PRM、export、skillhub、mappings。
+- 治理字段 ↔ MCP/A2A 字段 ↔ 公开信三要素对照表。

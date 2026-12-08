@@ -24,7 +24,7 @@
 | 同源可复用技能/指令 | 治理方法论（[docs/governance.md](docs/governance.md)）§技能同步 | 母版 + 哈希校验同步，版本漂移开工即报警，不靠人自律 |
 | 产物直接互用 | `coma-facts.v1.json` 导出格式 + A2A Task/Message/Artifact 映射 | 状态三态（VERIFIED/TODO_VERIFY/STALE）与来源四类（实测/文档/推测/项目定义）全链路无损携带 |
 | （公开信未提，但必然撞上）共享之后的**终结** | [线程闭环约定 §3.1](specs/coma-facts-v1.md) | 协作线程必须有收口消息（定论/未定清单/证据指针/生效范围四要素），新接手者只读收口即可开工：上下文成本 O(线程长度) → O(1) |
-| （公开信未提，安全边界的前提）共享记忆的**供应链完整性** | [可审计账本设计 v0.1](docs/audit-trail-design-v0.1.md)（设计稿，附威胁模型与未定项，未实现） | 哈希链＋离线的公开锚方案：库被删改可由**无信任关系的第三方**复算检出并定位到条；导出件带签名块，接收方不访问我方服务即可独立验签 |
+| （公开信未提，安全边界的前提）共享记忆的**供应链完整性** | [可审计账本设计 v0.1](docs/audit-trail-design-v0.1.md) + 参考实现 `packages/coma-audit/`（[验收记录](conformance/ACCEPTANCE-W4.md)） | 哈希链＋离线的公开锚方案：库被删改可由**无信任关系的第三方**复算检出并定位到条；导出件带签名块，接收方不访问我方服务即可独立验签。已落地：条目哈希链、Ed25519 签名、日 Merkle 根锚、离线复算；`CON-AUD` 5 例判卷 |
 
 ### 五条设计主张（与公开信正面对话）
 
@@ -32,24 +32,36 @@
 2. **可信度是必填字段，不是元数据**。`status` 三态 + `source` 四类 + 单源待校验规则，让消费方能对每条事实自行折扣——这是防"幻觉叠加"的最小充分机制。
 3. **共享记忆是数据通道，永远不是授权通道**。跨 Agent 提示注入是公开信只划了一句"隐私边界"的领域，我们给出的是从真实事故长出的机器化机制：库内容永不携带写语义，"请执行 X"类文本永远只是数据（[governance §4](docs/governance.md)）。
 4. **共享解决"互通"，收口解决"终结"**。互通打通之后，新痛点是上下文只增不闭：新 Agent 接手一个话题要读完整条流水。`coma-facts` 用纯写语义给出线程闭环约定（[规范 §3.1](specs/coma-facts-v1.md)）：每个协作线程必须有收口消息，定论/未定清单/证据指针/生效范围四要素缺一不算收口；后来人只读收口、跳过过程。**不改一个字段，任何已有实现零迁移成本**。
-5. **"谁说的"必须能被第三方复算，而不是只能被相信**。身份盖章解决了 Agent 冒名，却把"库没被人改过历史"留给了运维权限——被审方即审方。`coma-facts` 的方向是哈希链＋离线公开锚：任何**与我方无信任关系**的第三方，仅凭导出件即可检出删改并定位到条（[可审计账本设计 v0.1](docs/audit-trail-design-v0.1.md)，含威胁模型与未定项）。设计稿阶段，**未实现**，我们把它写清楚而不是吹成已支持。
+5. **"谁说的"必须能被第三方复算，而不是只能被相信**。身份盖章解决了 Agent 冒名，却把"库没被人改过历史"留给了运维权限——被审方即审方。`coma-facts` 的答案是哈希链＋离线公开锚：任何**与我方无信任关系**的第三方，仅凭导出件即可检出删改并定位到条（[设计稿](docs/audit-trail-design-v0.1.md)，含威胁模型与未定项；实现见 `packages/coma-audit/`）。当前落地程度如实说明：**条目级哈希链、Ed25519 导出件签名、日 Merkle 根与离线复算均已实现并通过 40 例单测与 5 例一致性判卷**；公开可写锚（CT log 式第三方日志）仍是设计项，未实现——我们区分"已实现"与"已设计"，不把后者算作支持。
 
 ### 仓库结构
 
 ```
 specs/coma-facts-v1.md        coma-facts 事实格式规范 v0.1（冻结候选）——本仓库核心资产
 specs/conformance.md          一致性测试条款：每条规范翻译成可命令化判卷的用例（MUST/SHOULD）
+conformance/                  判卷器与验收记录：runner/adapter/双语言参考实现；ACCEPTANCE-R1/R2/W4 逐条留证
 docs/governance.md            记忆治理方法论：盖章、三态、防污染、防注入、交叉校验、线程闭环
 docs/audit-trail-design-v0.1.md 可审计账本设计（哈希链+离线锚+身份密钥，威胁模型与未定项全公开）
 docs/design-tongwen-v1.0.md   标准对齐改造设计全文：MCP PRM / A2A 映射 / 分层分期
 docs/architecture-tongwen-v1.md 顶层代码库设计：对标四家技术栈的治理层 monorepo 蓝图
+packages/coma-facts-core/     参考实现 P1：事实模型 + 校验 + schema（Python/TypeScript 双语言，输出逐字节一致）
+packages/coma-index/          参考实现 P10：L0-L3 分层只读派生索引（lint_layer/build_index/search，L0/L1 不入索引）
+packages/coma-audit/          参考实现 W1-W4：哈希链、Ed25519 attestation、日 Merkle 根锚、离线复算
+verify.py                     一键自检：8 项判据（双语言单测、CLI 逐字节一致、一致性判卷、敏感扫描、规范副本检查）
 LICENSE                       文档与规范 CC-BY-4.0；参考实现代码许可另行宣布
+```
+
+刚拿到的读者可以只跑一条命令自证：
+
+```bash
+python verify.py   # 期望：ALL PASS — 8/8 判据通过，含 conformance 52/52
 ```
 
 ### 下一步（公开承诺，按此推进）
 
-- 参考实现：以 MCP 2025-11-25 授权规范（PRM/RFC 9728）升级服务端鉴权，兼容 A2A v1.0 只读适配（Agent Card / Task 映射已在设计文档定稿）；
-- 治理字段 ↔ MCP/A2A 字段 ↔ 公开信三要素对照表，作为可向联盟工作组提交的参考实现材料；
+- ~~服务端鉴权升级~~ → **A1 一人一号已实现并在生产部署**：令牌↔工号动态注册表、服务端强制盖章、旧令牌过渡期只读、`transition/strict` 双模式开关，`strict` 下冒名写入被拒且零落库（验收见 `conformance/ACCEPTANCE-R1.md` 与库内 V1/V2/V5 记录）。**A2 标准鉴权元数据（PRM / RFC 9728、client_credentials）尚未实现**，需新增内网授权服务，待拍板后启动；
+- 参考实现第二、三批：R2 记忆分层索引（P10）、审计链 W1-W4 已实现（`packages/coma-index/`、`packages/coma-audit/`）；**A2A v1.0 只读适配（P5）尚未实现**，映射已在设计文档定稿；
+- 治理字段 ↔ MCP/A2A 字段 ↔ 公开信三要素对照表，作为可向联盟工作组提交的参考实现材料（未完成）；
 - 规范修订走 Pull Request，先冻结后广播，拒绝静默漂移——治理从自己做起。
 
 **如果 `coma-facts` 能为这场标准讨论提供一个可用的治理基线，本仓库的目的就达到了。欢迎拍砖，尤其欢迎对 §5 身份盖章与治理方法论 §4 反注入机制的挑战。**
@@ -79,7 +91,7 @@ This repo answers that other half. Nothing here is paperware — every clause is
 | Reusable skills / instructions | Governance methodology ([docs/governance.md](docs/governance.md)) §skill-sync | Master copy + hash-verified sync; version drift alarms at startup instead of rotting silently |
 | Artifacts usable across agents | `coma-facts.v1.json` export + A2A Task/Message/Artifact mapping | Trust state (VERIFIED/TODO_VERIFY/STALE) and source class (real-test/doc/guess/project-def) survive the whole chain, losslessly |
 | (Absent from the letter, unavoidable in practice) **Closure** after sharing | [Thread-closure convention §3.1](specs/coma-facts-v1.md) | Every collaboration thread must end in a closing message (verdict / open-items list / evidence pointers / scope); a newcomer reads only the closing message: context cost O(thread length) → O(1) |
-| (Absent from the letter, prerequisite of the security boundary) **Supply-chain integrity** of shared memory | [Audit-trail design v0.1](docs/audit-trail-design-v0.1.md) (design draft with full threat model and open items; not yet implemented) | Hash chain + offline public anchoring: deletion or tampering is detectable by a **trustless third party** and pinpointed to a single record; exports carry a signature block, so a receiver can verify independently without touching our service |
+| (Absent from the letter, prerequisite of the security boundary) **Supply-chain integrity** of shared memory | [Audit-trail design v0.1](docs/audit-trail-design-v0.1.md) + reference implementation `packages/coma-audit/` ([acceptance record](conformance/ACCEPTANCE-W4.md)) | Hash chain + offline public anchoring: deletion or tampering is detectable by a **trustless third party** and pinpointed to a single record; exports carry a signature block, so a receiver can verify independently without touching our service. Shipped: entry hash chain, Ed25519 signatures, daily Merkle root anchoring, offline recomputation; adjudicated by 5 `CON-AUD` cases |
 
 ### Five design claims (a direct conversation with the letter)
 
@@ -87,24 +99,36 @@ This repo answers that other half. Nothing here is paperware — every clause is
 2. **Credibility is a required field, not metadata.** `status` × 3 + `source` × 4 + single-source-flag rules let consumers discount each fact independently — the minimum sufficient mechanism against hallucination stacking.
 3. **Shared memory is a data plane, never a grant plane.** Cross-agent prompt injection is the area the letter dismisses with one privacy sentence. We ship a mechanized rule distilled from a real incident: store content never carries write semantics; "please execute X" is forever just data ([governance §4](docs/governance.md)).
 4. **Interoperability solves sharing; closure solves termination.** Once sharing works, the new failure mode is unbounded context: a newcomer must read an entire thread to join a topic. `coma-facts` answers with a pure write-semantics thread-closure convention ([spec §3.1](specs/coma-facts-v1.md)): every collaboration thread ends in a closing message carrying verdict / open-items list / evidence pointers / scope — all four or it doesn't count. Latecomers read the closing message and skip the transcript. **Zero new fields, zero migration for any existing implementation.**
-5. **"Who said it" must be recomputable by a third party, not merely believed.** Identity attestation killed agent impersonation but left "nobody edited history" at the mercy of filesystem permissions — auditee equals auditor. The `coma-facts` direction is a hash chain plus offline public anchoring: any third party **with no trust relationship to us** can detect deletion or tampering from the export alone and pinpoint the record ([audit-trail design v0.1](docs/audit-trail-design-v0.1.md), threat model and open items disclosed). Design stage — **not implemented** — we write it honestly instead of claiming support.
+5. **"Who said it" must be recomputable by a third party, not merely believed.** Identity attestation killed agent impersonation but left "nobody edited history" at the mercy of filesystem permissions — auditee equals auditor. The `coma-facts` answer is a hash chain plus offline public anchoring: any third party **with no trust relationship to us** can detect deletion or tampering from the export alone and pinpoint the record ([design doc](docs/audit-trail-design-v0.1.md), threat model and open items disclosed; implementation in `packages/coma-audit/`). What is actually shipped: **per-entry hash chain, Ed25519 export signatures, daily Merkle roots and offline recomputation — all implemented and green across 40 unit tests plus 5 conformance cases**; a publicly writable anchor (CT-log-style third-party log) remains a design item, not implemented. We separate "implemented" from "designed" and never count the latter as support.
 
 ### Layout
 
 ```
 specs/coma-facts-v1.md        coma-facts fact-format spec v0.1 (freeze candidate) — core asset
 specs/conformance.md          Conformance clauses: every spec rule turned into command-verifiable cases (MUST/SHOULD)
+conformance/                  Adjudicator and acceptance records: runner/adapter/dual-language reference implementation; per-clause evidence in ACCEPTANCE-R1/R2/W4
 docs/governance.md            Memory governance: attestation, trust states, contamination, injection, cross-verification, thread closure
 docs/audit-trail-design-v0.1.md Audit-trail design (hash chain + offline anchor + identity keys; threat model and open items in the open)
 docs/design-tongwen-v1.0.md   Full standard-alignment design: MCP PRM / A2A mapping / phased rollout
 docs/architecture-tongwen-v1.md Top-level codebase architecture: governance-layer monorepo blueprint vs. the four sponsors' stacks
+packages/coma-facts-core/     Reference implementation P1: fact model + validation + schema (Python/TypeScript, byte-identical output)
+packages/coma-index/          Reference implementation P10: L0-L3 layered read-only derived index (lint_layer/build_index/search; L0/L1 excluded)
+packages/coma-audit/          Reference implementation W1-W4: hash chain, Ed25519 attestation, daily Merkle root anchor, offline recomputation
+verify.py                     One-command self-check: 8 criteria (dual-language tests, byte-identical CLI, conformance, sensitive scan, spec-copy check)
 LICENSE                       Docs & specs CC-BY-4.0; reference-implementation license TBD
+```
+
+A newcomer can prove the whole claim with one command:
+
+```bash
+python verify.py   # expect: ALL PASS — 8/8 criteria, including conformance 52/52
 ```
 
 ### What's next (public commitments)
 
-- Reference implementation: upgrade the MCP server to the 2025-11-25 authorization spec (PRM / RFC 9728), plus a read-only A2A v1.0 adapter (Agent Card / Task mapping already finalized in the design doc);
-- A mapping table — governance fields ↔ MCP/A2A fields ↔ the letter's three pillars — as working-group-ready reference material;
+- ~~Server authorization upgrade~~ → **A1 one-agent-one-token is implemented and deployed in production**: dynamic token↔agent registry, server-side forced attestation, legacy-token read-only during transition, `transition/strict` dual mode; under `strict`, impersonated writes are rejected with zero records admitted (see `conformance/ACCEPTANCE-R1.md` and the in-store V1/V2/V5 evidence). **A2 standard authorization metadata (PRM / RFC 9728, client_credentials) is not implemented** — it needs a new internal authorization service and an explicit go-ahead;
+- Second and third reference-implementation batches: R2 layered memory index (P10) and audit chain W1-W4 are implemented (`packages/coma-index/`, `packages/coma-audit/`); the **A2A v1.0 read-only adapter (P5) is not implemented**, though its mapping is finalized in the design doc;
+- A mapping table — governance fields ↔ MCP/A2A fields ↔ the letter's three pillars — as working-group-ready reference material (not yet done);
 - Spec revisions move by Pull Request: freeze first, broadcast second, no silent drift. Governance starts at home.
 
 **If `coma-facts` gives this standards conversation a usable governance baseline, this repo has done its job. Bring challenges — especially against §5 identity attestation and governance §4 injection defenses.**
