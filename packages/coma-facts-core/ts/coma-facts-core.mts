@@ -66,10 +66,13 @@ export function validateFact(input: unknown): Fact {
     throw new ValidationError("ts 必须是 ISO 8601 且带时区偏移(如 +08:00 或 Z)", "ts");
   }
 
-  const value = fact.value as string;
-  if (value.length > VALUE_MAX_LENGTH) {
+  // R1 §2.1.1：换行归一为 LF（CRLF 与孤立 CR → LF）；§2.1.2：按 Unicode 码点计长
+  const rawValue = fact.value as string;
+  const value = rawValue.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const codePoints = Array.from(value).length;  // 不得用 .length（UTF-16 码元数）
+  if (codePoints > VALUE_MAX_LENGTH) {
     throw new ValidationError(
-      `value 长度 ${value.length} 超过上限 ${VALUE_MAX_LENGTH}`,
+      `value 长度 ${codePoints} 码点超过上限 ${VALUE_MAX_LENGTH}`,
       "value",
     );
   }
