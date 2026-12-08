@@ -36,6 +36,7 @@
 specs/coma-facts-v1.md        coma-facts 事实格式规范 v0.1（冻结候选）——本仓库核心资产
 docs/governance.md            记忆治理方法论：盖章、三态、防污染、防注入、交叉校验
 docs/design-tongwen-v1.0.md   标准对齐改造设计全文：MCP PRM / A2A 映射 / 分层分期
+docs/architecture-tongwen-v1.md 顶层代码库设计：对标四家技术栈的治理层 monorepo 蓝图
 LICENSE                       文档与规范 CC-BY-4.0；参考实现代码许可另行宣布
 ```
 
@@ -84,6 +85,7 @@ This repo answers that other half. Nothing here is paperware — every clause is
 specs/coma-facts-v1.md        coma-facts fact-format spec v0.1 (freeze candidate) — core asset
 docs/governance.md            Memory governance: attestation, trust states, contamination, injection, cross-verification
 docs/design-tongwen-v1.0.md   Full standard-alignment design: MCP PRM / A2A mapping / phased rollout
+docs/architecture-tongwen-v1.md Top-level codebase architecture: governance-layer monorepo blueprint vs. the four sponsors' stacks
 LICENSE                       Docs & specs CC-BY-4.0; reference-implementation license TBD
 ```
 
