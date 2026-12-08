@@ -1,0 +1,24 @@
+# 最小 CI：干净环境一条命令跑完六项判据。
+# 部署说明（交 LT-QW-01）：本文件在发布包内，push 时请放到公开仓库顶层
+# .github/workflows/verify.yml，并把 working-directory 指向 reference/coma-facts-core。
+name: coma-facts-core verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: One-command verify
+        working-directory: reference/coma-facts-core
+        run: python verify.py
