@@ -11,6 +11,7 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 from adapter import REQUIRED_FIELDS, ConformanceCase, sample_fact  # noqa: E402
+from ref_impl import canonical_json_bytes, facts_digest, sha256_hex  # noqa: E402
 
 _TOKEN = "FAKE-DT-WB-01-TOKEN"
 
@@ -192,4 +193,33 @@ class ConExpTests(ConformanceCase):
             "CON-EXP-07", "MUST",
             "format='coma-facts.v2' 被识别并拒绝（unsupported_format），零解析、零落库",
             {"reason": r.get("reason"), "format": r.get("format")},
+        )
+
+    # ===== R1 §3.2 新增：CON-EXP-08（期望值来自 ref_impl，反作弊 R1 §3.3）=====
+    def test_CON_EXP_08(self):
+        """固定 exported_at 后连续两次导出，参与哈希部分逐字节一致，SHA256 可第三方独立复算。"""
+        adapter = self._seeded(
+            sample_fact(key="同文-导出基线甲", value="中文正文 🚀"),
+            sample_fact(key="同文-导出基线乙", value="生僻字 𠮷 与换行"),
+        )
+        doc1 = adapter.export(adapter.dump_snapshot())
+        doc2 = adapter.export(adapter.dump_snapshot())
+        # 固定 exported_at：每次导出必变，不参与哈希
+        doc1["exported_at"] = "2026-12-09T00:00:00+08:00"
+        doc2["exported_at"] = "2026-12-09T01:00:00+08:00"
+        # 参与哈希部分逐字节一致
+        bytes1, sha1 = facts_digest(doc1)
+        bytes2, sha2 = facts_digest(doc2)
+        self.assertEqual(bytes1, bytes2, msg="两次导出 facts canonical 字节须一致")
+        self.assertEqual(sha1, sha2, msg="两次导出 SHA256 须一致")
+        self.assertNotEqual(doc1["exported_at"], doc2["exported_at"], msg="exported_at 本就应不同")
+        # 第三方独立复算：canonical_json_bytes(facts) 再 sha256，须等于 facts_digest
+        indep = canonical_json_bytes(doc1["facts"])
+        self.assertEqual(indep, bytes1, msg="独立复算 canonical 字节须与 facts_digest 一致")
+        self.assertEqual(sha256_hex(indep), sha1, msg="独立复算 SHA256 须一致")
+        self.assertFalse(bytes1.endswith(b"\n"), msg="canonical 不得有末尾换行")
+        self.pass_with_evidence(
+            "CON-EXP-08", "MUST",
+            "两次导出 facts 逐字节一致（%dB），SHA256=%s 可独立复算，exported_at 不参与" % (len(bytes1), sha1[:16]),
+            {"bytes": len(bytes1), "sha256": sha1, "exported_at_excluded": True},
         )
