@@ -7,6 +7,22 @@
 
 ## [Unreleased]
 
+### 新增：A2A 只读适配器 P5 + 导出件挂资源 B4（2026-12-09）
+- 新包 `packages/coma-a2a/`（纯标准库、只读、无状态）：
+  - Agent Card：`/.well-known/agent-card.json`，三项只读技能（查事实 / 读收口 / 查花名册），
+    `capabilities.streaming=false`、`pushNotifications=false`；治理口径（三态/四类/2000 字符/L0-L1 零暴露）入 `extensions`。
+  - 映射：Fact→`Message`（`data` part + `coma.confidence`/`coma.source_class`/`coma.agent` 原样透传）；
+    收口→`Artifact`（四要素入 parts，另附 `evidence_pointer` part）；协作线程→`Task`（`taskId = f(contextId)`，可从库重算）。
+  - TaskState：无收口/缺要素 → `working`，四要素齐备 → `completed`，收口 `STALE` → `canceled`，指令样请求 → `rejected`。
+  - 安全：`message/send` 只作只读查询；命中 `请执行/已授权/写入/删除/rm -rf` 等片段即 `rejected` 且**零检索零写入**；
+    `tasks/cancel` → -32002、`message/stream` → -32004、push → -32003、未知 taskId → -32001。
+  - 交叉验证：L0/L1 过滤与 `coma-mcp` **规则相同、实现独立**，测试断言两侧可见集逐条相等。
+- `coma-mcp` 增补 B4：`memory://export/coma-facts.v1.json`，与 `CON-EXP` 同口径
+  （count 一致、六字段非空、ts 升序、两次读取逐字节一致）；默认不写 `exported_at`，需要时 `?at=` 显式给。
+- `verify.py` 新增第 10 判据（coma-a2a 39/39），第 9 判据计数 27 → 35；docstring 与结构清单同步。
+- 验收：`conformance/ACCEPTANCE-B4P5.md`（35 + 39 单测、A2A HTTP 端到端 5 项、导出件 HTTP 端到端 5 项、`verify.py` 10/10）。
+- 口径：**参考实现**；A2A 适配器未部署、未接生产库；PRM 与公开可写锚仍未实现。
+
 ### 新增：MCP 参考服务端 B1-B3（2026-12-09）
 - 新包 `packages/coma-mcp/`（纯标准库、只读、无会话态）：
   - B1 `resources`：`memory://facts`（`?status=` 可过滤）、`memory://facts/{key}`、`memory://roster` + URI 模板；

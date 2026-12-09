@@ -1,4 +1,4 @@
-# coma-mcp —— coma-facts 的 MCP 参考服务端（B1 / B2 / B3）
+# coma-mcp —— coma-facts 的 MCP 参考服务端（B1 / B2 / B3 / B4）
 
 把"事实库可被 MCP 客户端消费"做成可跑、可判卷的东西。**它不是生产服务**。
 
@@ -21,7 +21,7 @@ python packages/coma-mcp/python/cli.py --facts /path/to/facts.ndjson --transport
 python packages/coma-mcp/python/cli.py --facts /path/to/facts.ndjson --transport http --port 8761
 ```
 
-单测（27 例，直调分发器，不启端口）：
+单测（35 例，直调分发器，不启端口）：
 
 ```bash
 python -m unittest discover -s packages/coma-mcp/tests -v
@@ -34,6 +34,7 @@ python -m unittest discover -s packages/coma-mcp/tests -v
 | resources | `memory://facts` | 事实索引（`?status=VERIFIED` 可过滤） |
 | resources | `memory://facts/{key}` | 单条事实；key 需 percent-encode |
 | resources | `memory://roster` | 按工号聚合的花名册 |
+| resources | `memory://export/coma-facts.v1.json` | 导出件（B4）；默认不含 `exported_at`，两次读取逐字节一致；`?at=` 可显式带时间戳 |
 | resources | `resources/templates/list` | 返回 `memory://facts/{key}` 模板 |
 | prompts | `coma_bootstrap` | 开工第 0 步六动作（取自治理 §1-§7） |
 | prompts | `coma_datastandard` | 数据标准摘要 |

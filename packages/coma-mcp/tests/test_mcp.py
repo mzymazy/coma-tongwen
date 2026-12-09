@@ -200,5 +200,58 @@ class Tools(Base):
         self.assertEqual(resp["error"]["code"], -32602)
 
 
+class B4Export(Base):
+    """B4：导出件挂为资源（CON-EXP 同口径）。"""
+
+    URI = "memory://export/coma-facts.v1.json"
+
+    def export(self, uri: str | None = None) -> tuple[dict, str]:
+        body = self.result("resources/read", {"uri": uri or self.URI})
+        text = body["contents"][0]["text"]
+        return json.loads(text), text
+
+    def test_export_listed(self) -> None:
+        uris = [r["uri"] for r in self.result("resources/list")["resources"]]
+        self.assertIn(self.URI, uris)
+
+    def test_count_matches_facts(self) -> None:
+        doc, _ = self.export()
+        self.assertEqual(doc["format"], "coma-facts.v1")
+        self.assertEqual(doc["count"], len(doc["facts"]))
+
+    def test_six_fields_non_null(self) -> None:
+        doc, _ = self.export()
+        for row in doc["facts"]:
+            self.assertEqual(set(row), {"ts", "agent", "key", "value", "status", "source"})
+            for v in row.values():
+                self.assertNotIn(v, (None, ""))
+
+    def test_sorted_by_ts(self) -> None:
+        doc, _ = self.export()
+        ts = [r["ts"] for r in doc["facts"]]
+        self.assertEqual(ts, sorted(ts))
+
+    def test_deterministic_bytes(self) -> None:
+        _, first = self.export()
+        _, second = self.export()
+        self.assertEqual(first, second)
+        self.assertNotIn("exported_at", json.loads(first))
+
+    def test_exported_at_when_requested(self) -> None:
+        doc, _ = self.export(self.URI + "?at=2026-12-09T00:00:00%2B08:00")
+        self.assertEqual(doc["exported_at"], "2026-12-09T00:00:00+08:00")
+        self.assertFalse(doc["metadata"]["deterministic"])
+
+    def test_bad_at_is_error(self) -> None:
+        resp = self.rpc("resources/read", {"uri": self.URI + "?at=2026-12-09"})
+        self.assertEqual(resp["error"]["code"], -32602)
+
+    def test_l0_l1_excluded_and_counted(self) -> None:
+        doc, text = self.export()
+        self.assertNotIn("私聊-日程", text)
+        self.assertEqual(doc["metadata"]["excluded_l0_l1"], 1)
+        self.assertEqual(doc["count"], 4)
+
+
 if __name__ == "__main__":
     unittest.main()

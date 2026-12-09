@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""coma-facts-core 一键自检（clone 后一条命令跑完全部九项判据）。
+"""coma-facts-core 一键自检（clone 后一条命令跑完全部十项判据）。
 
 用法：
     python verify.py
 
 工作目录不限：脚本用自身位置定位包根，所有命令以包根为 cwd。
 
-九项判据（全部通过才 exit 0）：
+十项判据（全部通过才 exit 0）：
     1. Python 单测         python -m unittest discover -s packages/coma-facts-core/tests -v
     2. Node 单测           node --test packages/coma-facts-core/tests/model.test.mts
     3. 双语言 CLI 一致     python/python/cli.py 与 ts/cli.mts 输出逐字节 diff=0
@@ -19,12 +19,16 @@
     8. coma-audit 单测     python -m unittest discover -s packages/coma-audit/tests -v
                            （W4：W1 22 + W2 9 + W3 9 = 40 例）
     9. coma-mcp 单测       python -m unittest discover -s packages/coma-mcp/tests -v
-                           （B1 resources / B2 prompts / B3 协议协商与无会话态，27 例）
+                           （B1 resources / B2 prompts / B3 协议协商与无会话态 / B4 导出件资源，35 例）
+   10. coma-a2a 单测       python -m unittest discover -s packages/coma-a2a/tests -v
+                           （P5 A2A 只读适配：映射 / Agent Card / 协议码 / 零写入 / 跨实现一致，39 例）
 
 布局（R1 §5 裁决，已发布架构）：包顶层并列，判卷器不 import 被测实现
     packages/coma-facts-core/  P1 数据内核
     packages/coma-index/       P10 只读派生索引（R2）
     packages/coma-audit/       可审计哈希链（W1-W4）
+    packages/coma-mcp/         P4 MCP 参考服务端（B1-B4）
+    packages/coma-a2a/         P5 A2A 只读适配器（P5）
     conformance/               P8 顶层独立黑盒套件
     verify.py / Makefile / verify.ps1 / .github/workflows/verify.yml  顶层
 
@@ -188,12 +192,19 @@ def main() -> int:
         ok = rc == 0 and "Ran 40 tests" in tail and "OK" in tail
         results.append(("coma-audit 单测 40/40", ok, f"rc={rc}"))
 
-        # 9 coma-mcp 单测（B1 resources / B2 prompts / B3 协议）
+        # 9 coma-mcp 单测（B1 resources / B2 prompts / B3 协议 / B4 导出件资源）
         rc, tail = _run(
             [sys.executable, "-m", "unittest", "discover", "-s", "packages/coma-mcp/tests", "-v"],
             ROOT, tmp / "mcp_unittest.txt")
-        ok = rc == 0 and "Ran 27 tests" in tail and "OK" in tail
-        results.append(("coma-mcp 单测 27/27", ok, f"rc={rc}"))
+        ok = rc == 0 and "Ran 35 tests" in tail and "OK" in tail
+        results.append(("coma-mcp 单测 35/35", ok, f"rc={rc}"))
+
+        # 10 coma-a2a 单测（P5 A2A 只读适配）
+        rc, tail = _run(
+            [sys.executable, "-m", "unittest", "discover", "-s", "packages/coma-a2a/tests", "-v"],
+            ROOT, tmp / "a2a_unittest.txt")
+        ok = rc == 0 and "Ran 39 tests" in tail and "OK" in tail
+        results.append(("coma-a2a 单测 39/39", ok, f"rc={rc}"))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
