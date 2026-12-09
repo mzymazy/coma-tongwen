@@ -39,7 +39,7 @@ LAY 组七条逐条 PASS：L1 私有数据被拒并提示私有库、无失效�
 
 ### ① 各家客户端私有 memory 是否有只读导出接口 — 部分核实（TODO_VERIFY）
 
-- 实测：SSH 到 `laptop`（192.168.2.49）可读 `C:\Users\ws\.qwen-agent\preferences.json`，137 字节、UTF-8、合法 JSON，顶层四个键 `deletionProtectionEnabled / interjectMode / operationPermissionMode / workspaceDir`（只取键名，未取正文）。
+- 实测：SSH 到 `laptop`（`<INTERNAL_HOST>`）可读 `<USER_HOME>\.qwen-agent\preferences.json`，137 字节、UTF-8、合法 JSON，顶层四个键 `deletionProtectionEnabled / interjectMode / operationPermissionMode / workspaceDir`（只取键名，未取正文）。
 - 结论：**存在文件级只读读取通道**；未找到厂商公开的只读导出 API 证据。按 R2 §5 的降级路径执行——`coma-index` 只登记 Agent 主动上报的条目，功能降级但正确性不受影响。
 - 其余客户端（豆包/WorkBuddy/Marvis）私有库导出接口未逐一实测，不宣称已核实。
 
@@ -50,7 +50,7 @@ LAY 组七条逐条 PASS：L1 私有数据被拒并提示私有库、无失效�
 
 ### ③ facts.ndjson 的 L0/L1 分级普查 — 已完成（VERIFIED）
 
-只读跑在飞牛真相源 `/vol1/1000/center/memory-repo/worktree/facts.ndjson`，脚本 `audit/census_layers.py`（启发式候选判定、不输出 value 正文）：
+只读跑在飞牛真相源 `<NAS_PATH>/center/memory-repo/worktree/facts.ndjson`，脚本 `audit/census_layers.py`（启发式候选判定、不输出 value 正文）：
 
 - 414 条记录 / 296 个唯一 field / 0 解析错误 / 0 条超 2000 码点。
 - 记录级：L2 319、L3 74、L1 19、L0 2。

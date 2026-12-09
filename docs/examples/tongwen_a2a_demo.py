@@ -76,7 +76,7 @@ def agent_card() -> dict:
     return {
         "name": AGENT,
         "description": "COMA 共享记忆治理 Agent（样例）",
-        "url": "http://192.168.2.9:8760/mcp",
+        "url": "http://<INTERNAL_HOST>:<MCP_PORT>/mcp",
         "version": "0.4.0",
         "capabilities": {"streaming": False, "pushNotifications": False},
         "skills": [
