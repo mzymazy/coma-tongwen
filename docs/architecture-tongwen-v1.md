@@ -123,12 +123,15 @@ coma-tongwen/
 
 ## 5. 与四家技术栈的对接面（明确到包）
 
-| 对家 | 对接方式 | 我们的包 |
-|---|---|---|
-| NVIDIA Agent Toolkit / OpenShell | 把 P4 当普通 MCP 服务器接入；P1 导出件在 OpenShell 内原样可用 | P1/P4 |
-| Microsoft Copilot Studio / Azure AI Foundry（A2A） | P5 发 Agent Card，对方以 A2A 只读消费共享记忆 | P5（参考实现已交，未部署） |
-| OpenAI Apps SDK / MCP 生态 | P4 即标准 MCP 服务器 + PRM，OAuth 授权后即用 | P4 |
-| Notion / 用户可携带性 | P6 导出件 = 用户上下文的便携载体；P7 做技能同源 | P6/P7 |
+| 对家 | 对接方式 | 我们的包 | 现状（2026-12-09） |
+|---|---|---|---|
+| NVIDIA Agent Toolkit / OpenShell | 把 P4 当普通 MCP 服务器接入；P1 导出件在 OpenShell 内原样可用 | P1/P4 | MCP 只读已交（B1-B4，含导出件资源）；**缺口：无 PRM**，标准 OAuth 客户端会在 needs-auth 处停住 |
+| Microsoft Copilot Studio / Azure AI Foundry（A2A） | P5 发 Agent Card，对方以 A2A 只读消费共享记忆 | P5 | 参考实现已交（卡 + `message/send` + `tasks/get`）；**缺口：未部署、未接官方客户端、`attestation` 恒 `null`** |
+| OpenAI Apps SDK / MCP 生态 | P4 即标准 MCP 服务器 + PRM，OAuth 授权后即用 | P4 | MCP 本体已交；**卡在 PRM**（RFC 9728 + `client_credentials` 需内网授权服务，待拍板） |
+| Notion / 用户可携带性 | P6 导出件 = 用户上下文的便携载体；P7 做技能同源 | P6/P7 | 导出件已交（CLI + `memory://export/...` 资源）；**P7 技能同源未做** |
+
+**一句话**：四家里三家现在能"接上并只读消费"，一家（OpenAI）卡在同一处——PRM。
+这不是实现难度问题，是要不要新增一个授权服务的决定；在拍板前，任何"已支持标准鉴权"的说法都是虚的。
 
 ## 6. 发布与仓库治理（吃自家狗粮）
 
